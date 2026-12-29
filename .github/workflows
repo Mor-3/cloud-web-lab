@@ -1,0 +1,38 @@
+name: Dashboard data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: dashboard-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: News
+        run: python3 scripts/collect.py news
+        continue-on-error: true
+      - name: Rail schedule
+        run: |
+          if [ ! -f data/rail.json ] || [ "$(python3 -c 'import json; print(json.load(open("data/rail.json"))["updated"][:10])')" != "$(TZ=Asia/Jerusalem date +%F)" ]; then
+            python3 scripts/collect.py rail
+          fi
+        continue-on-error: true
+      - name: Publish data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh dashboard data'
+            git pull --rebase
+            git push
+          fi
