@@ -191,8 +191,6 @@ h1 {
 .lobby > .card:first-child { display: grid; gap: .7rem; align-content: center; justify-items: center; }
 .screen input, .screen .primary { width: min(100%, 300px); }
 .screen .primary { font-size: 1.2rem; min-height: 52px; }
-.friend { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
-.friend label { display: grid; gap: .25rem; font-size: .95rem; }
 .sub { font-weight: 600; }
 .error { color: #ffb3ae; }
 .name { display: grid; gap: .3rem; justify-items: center; width: 100%; font-weight: 600; }
@@ -270,7 +268,6 @@ h1 {
 .toolbar button { background: rgb(5 9 32 / .75); justify-self: start; }
 .toolbar #sound { justify-self: end; width: 52px; padding: 0; display: grid; place-items: center; }
 #sound[aria-pressed="false"] { color: var(--muted); border-color: #5b6a88; }
-.walk { color: var(--gold); }
 .clock { position: relative; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: #03061a; box-shadow: 0 0 24px rgb(40 110 255 / .55); }
 .clock i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#1b2547 var(--gone, 0%), var(--ring, #7cc6ff) 0); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
 .clock span { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -451,7 +448,7 @@ h1 {
 }
 @media (min-width: 561px) and (max-width: 860px) and (max-height: 560px) {
   #game { position: relative; }
-  .lifelines { position: absolute; z-index: 2; top: 0; inset-inline-start: 6.3rem; gap: .3rem; }
+  .lifelines { position: absolute; z-index: 2; top: 0; inset-inline-start: 7.8rem; gap: .3rem; }
   .lifelines button { width: 58px; }
 }
 /* Short PC windows, such as a laptop with enlarged display: tight spacing, but big text.
@@ -561,10 +558,9 @@ h1 {
 .brand { justify-items: start; gap: .7rem; }
 .road { width: min(100%, 430px); filter: none; }
 .brand p { color: #cfd8ee; font-size: 1.12rem; }
-.entry .name, .friend label { justify-items: stretch; gap: .3rem; font-weight: 500; font-size: .95rem; color: #cfd8ee; }
+.entry .name { justify-items: stretch; gap: .3rem; font-weight: 500; font-size: .95rem; color: #cfd8ee; }
 .screen .entry input, .screen .entry .primary { width: 100%; }
-.entry input, .entry select { width: 100%; min-height: 50px; color: #fff; font-weight: 500; }
-.entry .friend { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.entry input { width: 100%; min-height: 50px; color: #fff; font-weight: 500; }
 .entry .sub { color: #cfd8ee; font-weight: 500; font-size: .95rem; margin-bottom: -.6rem; }
 .entry .note { max-width: none; margin-top: -.6rem; font-size: .84rem; }
 .screen .entry .primary { min-height: 60px; font-size: 1.35rem; border-radius: 16px; }
@@ -585,8 +581,6 @@ h1 {
 .top10 tbody tr:nth-child(1) { --medal: #ffd061; }
 .top10 tbody tr:nth-child(2) { --medal: #cfd8e6; }
 .top10 tbody tr:nth-child(3) { --medal: #dd9560; }
-.top10 tr.mine td { background-color: rgb(255 157 46 / .22); color: #fff; }
-.top10 tr.mine:nth-child(-n+3) td:first-child { color: #171204; }
 
 /* End page */
 .result { display: grid; justify-items: center; gap: .9rem; }
@@ -609,7 +603,6 @@ h1 {
 .ladder li.current { background: var(--gold); color: #1b1202; font-weight: 800; }
 
 .toolbar button { background: rgb(13 19 42 / .7); border-color: var(--hair); }
-.walk { color: var(--text); }
 .clock { background: rgb(6 9 22 / .85); box-shadow: none; }
 .clock i { background: conic-gradient(rgb(150 176 235 / .18) var(--gone, 0%), var(--ring, #e9f0ff) 0); mask: radial-gradient(closest-side, transparent 88%, #000 90%); }
 .help, #votes { border-color: var(--hair); backdrop-filter: blur(14px); }
@@ -643,7 +636,7 @@ h1 {
   h1 { font-size: clamp(2.9rem, 5.6vw, 4.4rem); }
   .top10 caption { padding-bottom: .2rem; }
   .top10 th, .top10 td { padding-block: .2rem; }
-  .entry input, .entry select { min-height: 46px; }
+  .entry input { min-height: 46px; }
   .screen .entry .primary { min-height: 54px; }
 }
 @media (min-width: 561px) and (max-height: 440px) {
@@ -666,6 +659,117 @@ body:not(.playing) .stage .lights { opacity: .3; }
   #start h1 { font-size: 2.4rem; }
   #start .entry { gap: .6rem; }
 }
+
+/* App look: subject tiles, progress steps, prize on phones, end page. */
+.entry .subjects { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; }
+.subjects button { position: relative; min-width: 0; min-height: 66px; padding: .4rem .1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; font-size: .76rem; font-weight: 500; line-height: 1.1; color: #cfd8ee; border-color: var(--hair); }
+.subjects button[aria-pressed="true"] { background: #31458c; border-color: #c9d8ff; color: #fff; }
+.subjects button::after { content: attr(data-rank); position: absolute; inset: 4px 4px auto auto; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); color: #1b1202; font-size: .7rem; font-weight: 800; line-height: 16px; text-align: center; }
+.subjects button[data-rank=""]::after { content: none; }
+
+.toolbar #walk { padding: 0 .9rem 0 1rem; display: flex; align-items: center; gap: .45rem; font-weight: 600; white-space: nowrap; }
+#walk .icon { width: 24px; }
+/* Pressing changes light only, never size. */
+button:active:enabled, .share:active { filter: brightness(.82); }
+
+.steps, .pot { display: none; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; width: min(100%, 460px); margin: 0; }
+.stats div { display: flex; flex-direction: column-reverse; padding: .45rem .8rem; background: var(--glass); border: 1px solid var(--hair); border-radius: 14px; }
+.stats dt { color: var(--muted); font-size: .88rem; line-height: 1.3; }
+.stats dd { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.stats .record dd { color: var(--gold); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; width: min(100%, 460px); }
+.screen .actions > * { width: 100%; min-height: 52px; padding: .4rem .6rem; font-size: 1.1rem; }
+.share { display: flex; align-items: center; justify-content: center; gap: .3rem; background: rgb(18 26 56 / .85); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-weight: 700; text-decoration: none; }
+.share:hover { border-color: #c9d8ff; }
+#save-form { grid-template-columns: 1fr auto; align-items: end; width: min(100%, 460px); padding: .7rem .9rem; }
+#save-form .name { justify-items: stretch; text-align: start; gap: .2rem; }
+#save-form input { width: 100%; }
+#save-status:empty { display: none; }
+.top10 tr.mine td { background-color: var(--gold); color: #1b1202; font-weight: 800; }
+.top10 tr.mine td:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.top10 tr.mine td:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.top10 tbody tr.mine { --medal: #fff; }
+.top10 tbody tr.mine:nth-child(-n+3) td:first-child:not([colspan]) { background-color: var(--gold); }
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .entry .subjects { grid-template-columns: repeat(4, 1fr); }
+  .subjects button { min-height: 54px; }
+}
+@media (min-width: 861px) and (max-height: 680px) {
+  .subjects button { min-height: 58px; }
+  #end .result { gap: .55rem; }
+}
+@media (max-width: 860px) {
+  /* The prize ladder as fifteen steps, with the guaranteed sums marked. */
+  .steps { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; align-items: center; height: 10px; }
+  .steps i { height: 4px; border-radius: 4px; background: rgb(150 176 235 / .28); }
+  .steps i.safe { height: 10px; background: rgb(255 211 122 / .4); }
+  .steps i.done { background: var(--gold); }
+  .steps i.current { background: #fff; }
+}
+@media (max-width: 860px) and (min-height: 561px) {
+  /* What this question is worth fills the space above it. It lies behind the help panels. */
+  .pot { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .3rem; text-align: center; text-shadow: 0 2px 10px #000; }
+  .pot b { font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 900; line-height: 1; }
+  .pot span { color: #cfd8ee; font-size: 1rem; line-height: 1.2; }
+  .help:not(:empty) ~ .pot, #votes:not(:empty) ~ .pot { visibility: hidden; }
+  .progress .worth { display: none; }
+}
+@media (max-width: 560px) {
+  .entry .subjects { grid-template-columns: repeat(4, 1fr); }
+  .subjects button { min-height: 58px; }
+}
+@media (max-width: 560px) and (max-height: 760px) {
+  #start { padding-block: .7rem; }
+  #start .entry { gap: .7rem; }
+  #start .entry .sub, #start .entry .note { margin-top: -.35rem; margin-bottom: -.35rem; }
+  .subjects button { min-height: 52px; gap: .1rem; }
+  .pot { gap: .1rem; }
+  .pot b { font-size: 2.1rem; }
+  .pot span { font-size: .88rem; }
+}
+@media (max-height: 440px) {
+  .subjects button { min-height: 50px; gap: .1rem; }
+}
+/* Very small phones held sideways have room for the icon only. */
+@media (min-width: 561px) and (max-width: 660px) and (max-height: 560px) {
+  #walk span { display: none; }
+  .toolbar #walk { width: 52px; padding: 0; justify-content: center; }
+  .lifelines { inset-inline-start: 4.6rem; }
+}
+@media (min-width: 561px) and (max-width: 720px) and (max-height: 560px) {
+  .lifelines button { width: 50px; }
+}
+/* Very low screens have no room for the steps. */
+@media (min-width: 561px) and (max-height: 345px) {
+  .steps { display: none; }
+}
+/* Share popup. It lies over the page, so nothing behind it moves. */
+.share-box { width: min(100% - 2rem, 400px); margin: auto; padding: 1.1rem; color: var(--text); background: #0d132a; border: 1px solid var(--line); border-radius: 20px; }
+.share-box[open] { display: grid; gap: .7rem; }
+.share-box::backdrop { background: rgb(2 4 12 / .7); backdrop-filter: blur(4px); }
+.share-head { display: flex; align-items: center; justify-content: space-between; }
+.share-head h2 { font-size: 1.3rem; font-weight: 800; }
+.share-head button { width: 44px; padding: 0; display: grid; place-items: center; border-color: transparent; background: none; }
+.share-box textarea { width: 100%; resize: none; font: inherit; line-height: 1.45; color: var(--text); background: rgb(18 26 56 / .85); border: 1px solid var(--hair); border-radius: 12px; padding: .7rem .9rem; }
+.share-box .share { min-height: 50px; padding: .4rem 1rem; }
+.share-box .share.primary { background: var(--gold); border-color: var(--gold); color: #1b1202; }
+.share-box #share-status { min-height: 3em; line-height: 1.5; text-align: center; font-size: .95rem; color: #cfd8ee; }
+/* On a PC a WhatsApp link opens a second WhatsApp Web tab, which disconnects the first. */
+#share-chat { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  #share-chat { display: flex; }
+  .share-box #share-copy { background: rgb(18 26 56 / .85); border-color: var(--line); color: var(--text); }
+}
+@media (max-height: 440px) {
+  .share-box { padding: .7rem 1rem; }
+  .share-box[open] { gap: .4rem; }
+  .share-box textarea { height: 4.2rem; padding-block: .3rem; }
+  .share-box .share { min-height: 44px; }
+  .share-box #share-status { min-height: 1.5em; }
+}
 </style>
 </head>
 <body>
@@ -678,10 +782,22 @@ body:not(.playing) .stage .lights { opacity: .3; }
   <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
     <path id="gem" d="M0-7L6 0 0 7-6 0z"/>
     <symbol id="i-fifty" viewBox="0 0 54 24"><text x="27" y="19" text-anchor="middle" direction="ltr" font-size="20" font-weight="800">50:50</text></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 2.500l3 .9 1 4.6-2.2 1.900a13 13 0 005.7 5.700l1.9-2.2 4.6 1 .9 3c-.3 2.3-2 3.8-4.3 3.600C9.8 20.3 3.7 14.2 3 6.8 2.8 4.5 4.3 2.8 6.6 2.500z"/></symbol>
-    <symbol id="i-audience" viewBox="0 0 32 24"><circle cx="16" cy="7" r="4"/><path d="M8.5 21c0-5.5 3-8.5 7.5-8.500s7.5 3 7.5 8.500z"/><circle cx="6" cy="9" r="3"/><circle cx="26" cy="9" r="3"/><path d="M.5 20c0-4.5 2-7 5.5-7 1.2 0 2.2.3 3 .8C7.4 15.5 6.7 17.5 6.6 20zM31.5 20c0-4.5-2-7-5.5-7-1.2 0-2.2.3-3 .8 1.6 1.7 2.3 3.7 2.4 6.200z"/></symbol>
-    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M2.5 9v6h4l5.5 4.500v-15L6.5 9z"/><path d="M15 8.500a5 5 0 010 7M17.8 5.500a9.2 9.2 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M2.5 9v6h4l5.5 4.500v-15L6.5 9z"/><path d="M15.5 9l6 6M21.5 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3l2.600.8.9 4-2 1.700a12.500 12.500 0 006.400 6.400l1.700-2 4 .9.8 2.600c-.2 2-1.700 3.300-3.700 3.100C10 19.800 4.200 14 3.500 6.700 3.300 4.700 4.600 3.200 6.600 3z"/></symbol>
+    <symbol id="i-audience" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="7.500" r="3.600"/><path d="M9 21c0-5 2.700-7.500 7-7.500s7 2.500 7 7.500"/><circle cx="6.500" cy="9.500" r="2.500"/><circle cx="25.500" cy="9.500" r="2.500"/><path d="M1.500 19c0-3.300 1.600-5 4.700-5M30.500 19c0-3.300-1.600-5-4.700-5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500v5h3.500l5 4v-13l-5 4z"/><path d="M15 9a4.500 4.500 0 010 6M17.800 6a8.800 8.800 0 010 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500v5h3.500l5 4v-13l-5 4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4h7a2 2 0 012 2v12a2 2 0 01-2 2h-7"/><path d="M14.500 12H4M8 8l-4 4 4 4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.500 11.500a8.300 8.300 0 01-12.200 7.300L3.500 20.300l1.500-4.600a8.300 8.300 0 1115.500-4.200z"/><path d="M8.800 11.500h.01M12.200 11.500h.01M15.600 11.500h.01"/></symbol>
+    <symbol id="i-countries" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M3.200 12h17.600M12 3.200c5 5 5 12.600 0 17.600M12 3.200c-5 5-5 12.600 0 17.600"/></symbol>
+    <symbol id="i-food_sport" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.500v4a2.700 2.700 0 005.400 0v-4M6.700 3.500V20.500"/><circle cx="16.300" cy="14.500" r="5"/><path d="M12.900 11c2.600 1.300 4.200 4 3.900 8.400M13.700 18.700c1-3 3.600-4.800 7.400-4.700"/></symbol>
+    <symbol id="i-entertainment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 10.500h17v9h-17zM3.500 10.500l-.7-3.400L19.300 3.700l.7 3.400zM8 6.100l2.300 3M13.300 5l2.300 3"/></symbol>
+    <symbol id="i-science" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 3.500h5M10.500 3.500v6l-5.700 9.300a1.200 1.200 0 001 1.700h12.400a1.200 1.200 0 001-1.700L13.500 9.500v-6M7.800 15h8.400"/></symbol>
+    <symbol id="i-israel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.800l8 13.800H4zM12 21.200L4 7.400h16z"/></symbol>
+    <symbol id="i-literature_music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.700-4.800-2.300-8.500-2.300v13.600c3.700 0 6.500.6 8.500 2.200 2-1.600 4.800-2.200 8.500-2.200V4.700C16.800 4.700 14 5.300 12 7zM12 7v13.500"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 9L12 3.500 20.500 9zM3.500 20.500h17M6 9v8.500M10 9v8.500M14 9v8.500M18 9v8.500M4.800 17.500h14.400"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.700"/><circle cx="17.500" cy="5.700" r="2.700"/><circle cx="17.500" cy="18.300" r="2.700"/><path d="M8.400 10.700l6.700-3.700M8.400 13.300l6.700 3.700"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.500" y="8.500" width="11.500" height="12" rx="2"/><path d="M15.500 8.500v-3a2 2 0 00-2-2H6a2 2 0 00-2 2v8.500a2 2 0 002 2h2.500"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   </defs></svg>
 
   <main id="app">
@@ -694,12 +810,9 @@ body:not(.playing) .stage .lights { opacity: .3; }
             <p>חמש עשרה שאלות, שלושה גלגלי הצלה, ומיליון דולר בדמיון.</p>
           </header>
           <label class="name">שם השחקן <input id="player-name" maxlength="20" autocomplete="nickname"></label>
-          <p class="note">השם והזכייה יוצגו לכולם בטבלה. מומלץ לבחור כינוי. אפשר גם להוסיף שם בסוף המשחק.</p>
-          <p class="sub">במה החבר הטלפוני שלכם מבין?</p>
-          <div class="friend">
-            <label>נושא ראשי <select id="main-subject"></select></label>
-            <label>נושא משני <select id="second-subject"></select></label>
-          </div>
+          <p class="note">השם והזכייה יוצגו לכולם בטבלה. מומלץ לבחור כינוי.</p>
+          <p class="sub" id="friend-label">שני נושאים לחבר הטלפוני, החזק ראשון</p>
+          <div id="subjects" class="subjects" role="group" aria-labelledby="friend-label"></div>
           <button id="play" class="primary">התחילו לשחק</button>
           <p id="setup-error" class="error" role="alert" hidden></p>
         </div>
@@ -716,14 +829,16 @@ body:not(.playing) .stage .lights { opacity: .3; }
       <ol id="ladder" class="ladder" aria-label="סולם הפרסים"></ol>
       <div class="board">
         <div class="toolbar">
-          <button id="walk" class="walk">לפרוש</button>
+          <button id="walk" aria-label="לפרוש"><svg class="icon" aria-hidden="true"><use href="#i-walk"/></svg><span>לפרוש</span></button>
           <div id="clock" class="clock" role="timer"><i></i><span></span></div>
           <button id="sound" aria-label="צליל" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
         </div>
+        <div id="steps" class="steps" aria-hidden="true"></div>
         <div class="screen-area">
           <div id="amount" class="amount" aria-live="polite"></div>
           <div id="help" class="help" aria-live="polite"></div>
           <div id="votes" aria-live="polite"></div>
+          <div id="pot" class="pot"><b></b><span></span></div>
         </div>
         <p id="progress" class="progress"></p>
         <div class="question-row"><h2 id="question" class="hex question" tabindex="-1"></h2></div>
@@ -738,18 +853,37 @@ body:not(.playing) .stage .lights { opacity: .3; }
       <div class="result">
       <h2 id="end-title" tabindex="-1"></h2>
       <div class="prize-row"><p id="end-prize" class="hex prize"></p></div>
+      <dl class="stats">
+        <div><dt>תשובות נכונות</dt><dd id="end-count"></dd></div>
+        <div id="best-box"><dt id="best-label"></dt><dd id="end-best"></dd></div>
+      </dl>
       <p id="end-detail"></p>
       <form id="save-form" class="card" hidden>
         <label class="name">שם לטבלה <input id="save-name" maxlength="20" autocomplete="nickname"></label>
         <button id="save">שמירת התוצאה</button>
       </form>
       <p id="save-status" role="status"></p>
-      <button id="again" class="primary">משחק חדש</button>
+      <div class="actions">
+        <button id="again" class="primary">משחק חדש</button>
+        <button id="share" type="button" class="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>שיתוף</button>
+      </div>
       </div>
       <div class="top10 card" aria-live="polite" hidden></div>
       </div>
     </section>
   </main>
+
+  <dialog id="share-box" class="share-box" aria-labelledby="share-title">
+    <div class="share-head">
+      <h2 id="share-title">שיתוף התוצאה</h2>
+      <button id="share-close" type="button" aria-label="סגירה"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <textarea id="share-text" rows="4" readonly aria-label="ההודעה"></textarea>
+    <a id="share-chat" class="share primary" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>וואטסאפ</a>
+    <button id="share-copy" type="button" class="share primary"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>העתקת ההודעה</button>
+    <button id="share-more" type="button" class="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>עוד אפשרויות</button>
+    <p id="share-status" role="status"></p>
+  </dialog>
   <script>
 // Questions written for this rebuild. None come from the original game.
 // level: 1 (easiest) to 15. category: a key of CATEGORIES in game.js.
@@ -1190,13 +1324,14 @@ const Sound = (() => {
   };
   const loopSeconds = mood => 32 * 30 / MUSIC[mood].bpm;
 
-  function compose(c, out, t, mood) {
+  // One of the four bars, starting at time t.
+  function compose(c, out, t, mood, bar) {
     const { bpm, pads, pad, tune, beats, ticks } = MUSIC[mood];
     const step = 30 / bpm;
-    pads.forEach((notes, bar) => chord(c, out, t + bar * 8 * step, notes, 8.6 * step, { attack: 1.2 * step, gain: pad, cutoff: 700 + mood * 150 }));
-    tune.forEach((n, i) => {
+    chord(c, out, t, pads[bar], 8.6 * step, { attack: 1.2 * step, gain: pad, cutoff: 700 + mood * 150 });
+    tune.slice(bar * 8, bar * 8 + 8).forEach((n, i) => {
       if (n) note(c, out, t + i * step, n, step * 1.7, { type: mood === 3 ? "sawtooth" : "triangle", gain: mood === 3 ? 0.07 : 0.09, attack: 0.005, cutoff: mood === 3 ? 900 : 2600 });
-      if (beats.includes(i % 8)) boom(c, out, t + i * step, 0.2 + mood * 0.03);
+      if (beats.includes(i)) boom(c, out, t + i * step, 0.2 + mood * 0.03);
       if (i % ticks === 0) noise(c, out, t + i * step, 0.04, { gain: 0.03, from: 7000 });
     });
   }
@@ -1220,17 +1355,24 @@ const Sound = (() => {
     return { input, level };
   }
 
-  // Play the loop twice and keep the second pass, so notes ringing over the end carry into the start.
+  // The bars are made separately and at the same time, which is many times faster than one
+  // long piece. Notes ringing over the end of the loop carry into its start. Each piece
+  // begins on a 128-sample block, because browsers start a note differently inside one.
   function loop(mood) {
     return loops[mood] ||= (async () => {
-      const seconds = loopSeconds(mood);
-      const size = Math.round(seconds * RATE);
-      const c = new OfflineAudioContext(1, size * 2, RATE);
-      compose(c, c.destination, 0, mood);
-      compose(c, c.destination, seconds, mood);
-      const whole = await c.startRendering();
+      const barSeconds = loopSeconds(mood) / 4;
+      const size = Math.round(barSeconds * 4 * RATE);
+      const mix = new Float32Array(size);
+      await Promise.all([0, 1, 2, 3].map(async bar => {
+        const at = (4 + bar) * barSeconds;
+        const from = Math.floor(at * RATE / 128) * 128;
+        const c = new OfflineAudioContext(1, Math.ceil((barSeconds * 1.1 + 0.1) * RATE) + 128, RATE);
+        compose(c, c.destination, at - from / RATE, mood, bar);
+        const part = (await c.startRendering()).getChannelData(0);
+        for (let i = 0; i < part.length; i++) mix[(from + i) % size] += part[i];
+      }));
       const buffer = new AudioBuffer({ length: size, sampleRate: RATE, numberOfChannels: 1 });
-      buffer.copyToChannel(whole.getChannelData(0).subarray(size), 0);
+      buffer.copyToChannel(mix, 0);
       return buffer;
     })();
   }
@@ -1441,7 +1583,7 @@ function renderTop(top, message) {
     const body = table.createTBody();
     top.forEach((s, i) => {
       const row = body.insertRow();
-      row.classList.toggle("mine", s.mine);
+      row.classList.toggle("mine", !!s.mine);
       const name = document.createElement("bdi");
       name.textContent = s.name;
       row.insertCell().textContent = i + 1;
@@ -1511,6 +1653,27 @@ function rememberName(name) {
   try { localStorage.setItem(NAME_KEY, name); } catch { /* storage unavailable */ }
 }
 
+// The player's best prize on this device.
+const BEST_KEY = "millionaire-best";
+let best = 0;
+try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch { /* storage unavailable */ }
+
+// The phone friend's subjects, strongest first. At most two.
+let subjects = ["countries", "food_sport"];
+
+function pickSubject(key) {
+  subjects = subjects.includes(key) ? subjects.filter(k => k !== key) : [...subjects.slice(0, 1), key];
+  showSubjects();
+}
+
+function showSubjects() {
+  for (const b of $("subjects").children) {
+    const rank = subjects.indexOf(b.dataset.key) + 1;
+    b.setAttribute("aria-pressed", rank > 0);
+    b.dataset.rank = rank || "";
+  }
+}
+
 function findProblem(questions) {
   if (!Array.isArray(questions)) return "קובץ השאלות לא נטען.";
   const bad = questions.find(q => !q.question || !Array.isArray(q.answers) ||
@@ -1544,8 +1707,8 @@ function newGame() {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
     name,
     level: 0,
-    mainSubject: $("main-subject").value,
-    secondSubject: $("second-subject").value,
+    mainSubject: subjects[0],
+    secondSubject: subjects[1],
     questions: chooseQuestions().map(q => {
       const order = shuffle([0, 1, 2, 3]);
       return { ...q, answers: order.map(k => q.answers[k]), correct: order.indexOf(q.correct) };
@@ -1617,7 +1780,20 @@ function renderQuestion() {
   const mood = 1 + SAFE_LEVELS.filter(l => l <= state.level).length;
   document.body.dataset.mood = mood;
   $("confirm").replaceChildren();
-  $("progress").textContent = `שאלה ${state.level + 1} מתוך ${PRIZES.length}, על ${money(PRIZES[state.level])}`;
+  const worth = document.createElement("span");
+  worth.className = "worth";
+  worth.textContent = `, על ${money(PRIZES[state.level])}`;
+  $("progress").replaceChildren(`שאלה ${state.level + 1} מתוך ${PRIZES.length}`, worth);
+  const safe = SAFE_LEVELS.filter(l => l <= state.level).pop();
+  $("pot").firstElementChild.textContent = money(PRIZES[state.level]);
+  $("pot").lastElementChild.textContent = `סכום מובטח: ${money(safe ? PRIZES[safe - 1] : 0)}`;
+  $("steps").replaceChildren(...PRIZES.map((_, i) => {
+    const step = document.createElement("i");
+    step.classList.toggle("safe", SAFE_LEVELS.includes(i + 1) || i === PRIZES.length - 1);
+    step.classList.toggle("done", i < state.level);
+    step.classList.toggle("current", i === state.level);
+    return step;
+  }));
   $("question").textContent = q.question;
   $("answers").replaceChildren(...q.answers.map((text, i) => {
     const b = document.createElement("button");
@@ -1725,6 +1901,18 @@ function finish(result) {
   $("end-detail").textContent = result === "won"
     ? "עניתם נכון על כל חמש עשרה השאלות."
     : `${q.question} התשובה הנכונה: ${q.answers[q.correct]}`;
+  const count = result === "won" ? PRIZES.length : answered;
+  const record = prize > best;
+  if (record) {
+    best = prize;
+    try { localStorage.setItem(BEST_KEY, best); } catch { /* storage unavailable */ }
+  }
+  $("end-count").textContent = `${count} מתוך ${PRIZES.length}`;
+  $("end-best").textContent = money(best);
+  $("best-label").textContent = record ? "שיא אישי חדש!" : "השיא שלכם";
+  $("best-box").classList.toggle("record", record);
+  const boast = prize ? `זכיתי ב-${money(prize)} (בדמיון) במשחק "הדרך למיליון"!` : 'שיחקתי ב"הדרך למיליון".';
+  state.message = `${boast} נראה אתכם: ${location.origin}${location.pathname}`;
   show("end");
   $("end-title").focus();
   offerSave(prize);
@@ -1733,6 +1921,35 @@ function finish(result) {
     Sound.play("win");
   }
   if (result === "walked") Sound.play("walk");
+}
+
+// The share popup. On a PC it copies the message, so an open WhatsApp Web tab stays connected.
+function openShare() {
+  $("share-text").value = state.message;
+  $("share-chat").href = "https://wa.me/?text=" + encodeURIComponent(state.message);
+  $("share-more").hidden = !navigator.share;
+  $("share-status").textContent = "";
+  $("share-box").showModal();
+}
+
+async function copyMessage() {
+  try {
+    await navigator.clipboard.writeText(state.message);
+    $("share-status").textContent = "ההודעה הועתקה. הדביקו אותה בצ'אט הפתוח שלכם.";
+  } catch {
+    $("share-text").focus();
+    $("share-text").select();
+    $("share-status").textContent = "ההודעה מסומנת. העתיקו אותה והדביקו בצ'אט.";
+  }
+}
+
+// The device's own share window. Closing it is not an error.
+async function shareElsewhere() {
+  try {
+    await navigator.share({ text: state.message });
+  } catch (error) {
+    if (error.name !== "AbortError") $("share-status").textContent = "השיתוף לא נפתח. אפשר להעתיק את ההודעה.";
+  }
 }
 
 function celebrate() {
@@ -1806,10 +2023,15 @@ function audience(q) {
 }
 
 function init() {
-  for (const id of ["main-subject", "second-subject"]) {
-    $(id).append(...Object.entries(CATEGORIES).map(([k, v]) => new Option(v, k)));
-  }
-  $("second-subject").selectedIndex = 1;
+  $("subjects").append(...Object.entries(CATEGORIES).map(([key, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.key = key;
+    b.append(icon(key), label);
+    b.addEventListener("click", () => pickSubject(key));
+    return b;
+  }));
+  showSubjects();
   const problem = findProblem(window.QUESTIONS);
   if (problem) {
     $("setup-error").textContent = problem;
@@ -1822,6 +2044,11 @@ function init() {
   loadTop();
   $("play").addEventListener("click", newGame);
   $("again").addEventListener("click", () => { show("start"); loadTop(); });
+  $("share").addEventListener("click", openShare);
+  $("share-copy").addEventListener("click", copyMessage);
+  $("share-more").addEventListener("click", shareElsewhere);
+  $("share-close").addEventListener("click", () => $("share-box").close());
+  $("share-box").addEventListener("click", e => { if (e.target === $("share-box")) $("share-box").close(); });
   // The intro video is optional: the page works without that section.
   $("skip")?.addEventListener("click", startQuestions);
   $("intro-video")?.addEventListener("ended", startQuestions);
