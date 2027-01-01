@@ -1751,13 +1751,14 @@ const Rooms = (() => {
   }
 
   // Loads the library and signs in without an account. All tabs of one browser are the same
-  // player, so opening the link again leads back to the same seat.
+  // player, so opening the link again leads back to the same seat. Identities that earlier
+  // versions kept for one tab only are ignored.
   async function start() {
     const checking = !!startCheck();
     const [app, auth, db, appCheck] = await Promise.all(["app", "auth", "database", ...(checking ? ["app-check"] : [])].map(load));
     const project = app.initializeApp(CONFIG, "room" + window.name);
     if (checking) useCheck(project, appCheck);
-    const users = auth.initializeAuth(project, { persistence: [auth.browserLocalPersistence, auth.browserSessionPersistence] });
+    const users = auth.initializeAuth(project, { persistence: auth.browserLocalPersistence });
     await users.authStateReady();
     uid = (users.currentUser || (await auth.signInAnonymously(users)).user).uid;
     const base = db.getDatabase(project);
