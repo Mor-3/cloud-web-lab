@@ -150,7 +150,7 @@ h1 {
   background: radial-gradient(ellipse at 50% 25%, #1d3f8f, #050a24 75%);
   font-weight: 800;
 }
-.lifelines svg { height: 24px; fill: currentColor; }
+.icon { width: 32px; height: 24px; flex: none; fill: currentColor; }
 .lifelines button:hover:enabled { box-shadow: 0 0 16px rgb(245 154 44 / .6); }
 .lifelines button[data-used="1"] { opacity: .8; color: #7f8ba6; border-color: #5b6a88; }
 .lifelines button[data-used="1"]::after {
@@ -181,7 +181,8 @@ h1 {
 .board > * { width: min(100% - 2rem, 1060px); margin-inline: auto; }
 .toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
 .toolbar button { background: rgb(5 9 32 / .75); justify-self: start; }
-.toolbar #sound { justify-self: end; }
+.toolbar #sound { justify-self: end; width: 52px; padding: 0; display: grid; place-items: center; }
+#sound[aria-pressed="false"] { color: var(--muted); border-color: #5b6a88; }
 .walk { color: var(--gold); }
 .clock { position: relative; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: #03061a; box-shadow: 0 0 24px rgb(40 110 255 / .55); }
 .clock i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#1b2547 var(--gone, 0%), var(--ring, #7cc6ff) 0); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
@@ -190,6 +191,8 @@ h1 {
 .clock.low span { color: #ff9a86; }
 
 .screen-area { flex: 1; min-height: 7.2rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
+.help p, #votes { display: flex; align-items: center; gap: .7rem; }
+.help .icon, #votes .icon { color: var(--orange); }
 .help:empty, #votes:empty { display: none; }
 .help, #votes { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: .6rem 1.2rem; font-size: 1.2rem; animation: rise .35s; }
 .help.won-amount { border: 0; background: radial-gradient(closest-side, rgb(2 5 24 / .9), transparent); padding: 1rem 4rem; font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1.1; font-weight: 900; color: var(--gold); text-shadow: 0 0 26px rgb(245 154 44 / .8); }
@@ -307,8 +310,10 @@ h1 {
   .clock span { font-size: 1.3rem; }
   .screen-area { min-height: 3.5rem; flex-wrap: nowrap; gap: .5rem; }
   .help, #votes { padding: .3rem .7rem; font-size: 1rem; }
-  .bars { gap: .5rem; }
-  .bar { width: 2.3rem; font-size: .85rem; }
+  .help p, #votes { gap: .4rem; }
+  .help .icon, #votes .icon { width: 24px; height: 18px; }
+  .bars { gap: .3rem; }
+  .bar { width: 2.1rem; font-size: .8rem; }
   .bar .track { height: 32px; }
   .progress { font-size: .9rem; }
   .question { min-height: 4rem; padding-block: .4rem; font-size: 1.08rem; line-height: 1.25; }
@@ -402,7 +407,14 @@ h1 {
       </g>
     </svg>
   </div>
-  <svg width="0" height="0" class="defs" aria-hidden="true"><defs><path id="gem" d="M0-7L6 0 0 7-6 0z"/></defs></svg>
+  <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+    <path id="gem" d="M0-7L6 0 0 7-6 0z"/>
+    <symbol id="i-fifty" viewBox="0 0 32 24"><rect x="1" y="2.5" width="13.5" height="8" rx="4"/><rect x="17.5" y="13.5" width="13.5" height="8" rx="4"/><path d="M21 3l6.5 7M27.5 3L21 10M4.5 14l6.5 7M11 14l-6.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 2.500l3 .9 1 4.6-2.2 1.900a13 13 0 005.7 5.700l1.9-2.2 4.6 1 .9 3c-.3 2.3-2 3.8-4.3 3.600C9.8 20.3 3.7 14.2 3 6.8 2.8 4.5 4.3 2.8 6.6 2.500z"/></symbol>
+    <symbol id="i-audience" viewBox="0 0 32 24"><circle cx="16" cy="7" r="4"/><path d="M8.5 21c0-5.5 3-8.5 7.5-8.500s7.5 3 7.5 8.500z"/><circle cx="6" cy="9" r="3"/><circle cx="26" cy="9" r="3"/><path d="M.5 20c0-4.5 2-7 5.5-7 1.2 0 2.2.3 3 .8C7.4 15.5 6.7 17.5 6.6 20zM31.5 20c0-4.5-2-7-5.5-7-1.2 0-2.2.3-3 .8 1.6 1.7 2.3 3.7 2.4 6.200z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M2.5 9v6h4l5.5 4.500v-15L6.5 9z"/><path d="M15 8.500a5 5 0 010 7M17.8 5.500a9.2 9.2 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M2.5 9v6h4l5.5 4.500v-15L6.5 9z"/><path d="M15.5 9l6 6M21.5 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs></svg>
 
   <main id="app">
     <section id="start" class="screen">
@@ -434,16 +446,16 @@ h1 {
 
     <section id="game" hidden>
       <div class="lifelines" role="group" aria-label="גלגלי הצלה">
-        <button id="fifty" aria-label="חמישים חמישים" title="חמישים חמישים"><bdi dir="ltr">50:50</bdi></button>
-        <button id="phone" aria-label="חבר טלפוני" title="חבר טלפוני"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.500l3 .9 1 4.6-2.2 1.900a13 13 0 005.7 5.700l1.9-2.2 4.6 1 .9 3c-.3 2.3-2 3.8-4.3 3.600C9.8 20.3 3.7 14.2 3 6.8 2.8 4.5 4.3 2.8 6.6 2.500z"/></svg></button>
-        <button id="audience" aria-label="קהל" title="קהל"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="7" r="4"/><path d="M8.5 21c0-5.5 3-8.5 7.5-8.500s7.5 3 7.5 8.500z"/><circle cx="6" cy="9" r="3"/><circle cx="26" cy="9" r="3"/><path d="M.5 20c0-4.5 2-7 5.5-7 1.2 0 2.2.3 3 .8C7.4 15.5 6.7 17.5 6.6 20zM31.5 20c0-4.5-2-7-5.5-7-1.2 0-2.2.3-3 .8 1.6 1.7 2.3 3.7 2.4 6.200z"/></svg></button>
+        <button id="fifty" aria-label="חמישים חמישים" title="חמישים חמישים"><svg class="icon" aria-hidden="true"><use href="#i-fifty"/></svg></button>
+        <button id="phone" aria-label="חבר טלפוני" title="חבר טלפוני"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></button>
+        <button id="audience" aria-label="קהל" title="קהל"><svg class="icon" aria-hidden="true"><use href="#i-audience"/></svg></button>
       </div>
       <ol id="ladder" class="ladder" aria-label="סולם הפרסים"></ol>
       <div class="board">
         <div class="toolbar">
           <button id="walk" class="walk">לפרוש</button>
           <div id="clock" class="clock" role="timer"><i></i><span></span></div>
-          <button id="sound" aria-pressed="true">צליל פועל</button>
+          <button id="sound" aria-label="צליל" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
         </div>
         <div class="screen-area">
           <div id="help" class="help" aria-live="polite"></div>
@@ -610,6 +622,321 @@ window.QUESTIONS = [
   <script>
 "use strict";
 
+// Original music and effects, made in the browser. There are no audio files.
+//   Sound.play("right")  one effect
+//   Sound.music(2)       background loop 1 to 3, or 0 for silence
+const Sound = (() => {
+  const KEY = "millionaire-sound";
+  const RATE = 32000;
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12);
+
+  let on = true;
+  try { on = localStorage.getItem(KEY) !== "off"; } catch { /* storage unavailable */ }
+  let live = null;
+  let wanted = 0;
+  let current = null;
+  const loops = {};
+
+  // One note: an oscillator through a low-pass filter with a soft start and a fading end.
+  function note(c, out, at, midi, length, { type = "triangle", gain = 0.2, attack = 0.01, cutoff = 2400, to = midi, detune = 0 } = {}) {
+    const osc = c.createOscillator();
+    const filter = c.createBiquadFilter();
+    const env = c.createGain();
+    osc.type = type;
+    osc.detune.value = detune;
+    osc.frequency.setValueAtTime(hz(midi), at);
+    if (to !== midi) osc.frequency.exponentialRampToValueAtTime(hz(to), at + length);
+    filter.frequency.value = cutoff;
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(gain, at + attack);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    osc.connect(filter).connect(env).connect(out);
+    osc.start(at);
+    osc.stop(at + length + 0.02);
+  }
+
+  // Two slightly detuned saws: a string or brass-like colour.
+  function rich(c, out, at, midi, length, options = {}) {
+    for (const detune of [-7, 7]) note(c, out, at, midi, length, { type: "sawtooth", gain: 0.07, cutoff: 1400, ...options, detune });
+  }
+
+  function noise(c, out, at, length, { gain = 0.1, from = 6000, to = from, type = "bandpass" } = {}) {
+    const source = c.createBufferSource();
+    const filter = c.createBiquadFilter();
+    const env = c.createGain();
+    source.buffer = c.noise ||= noiseBuffer(c);
+    source.loop = true;
+    filter.type = type;
+    filter.frequency.setValueAtTime(from, at);
+    filter.frequency.exponentialRampToValueAtTime(to, at + length);
+    env.gain.setValueAtTime(gain, at);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    source.connect(filter).connect(env).connect(out);
+    source.start(at);
+    source.stop(at + length + 0.02);
+  }
+
+  function noiseBuffer(c) {
+    const buffer = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return buffer;
+  }
+
+  // A drum hit that falls in pitch, with enough mid-range to be heard on a phone.
+  function boom(c, out, at, gain = 0.5) {
+    note(c, out, at, 57, 0.45, { type: "sine", gain, attack: 0.004, to: 31 });
+    note(c, out, at, 62, 0.12, { gain: gain * 0.35, attack: 0.003, to: 45 });
+  }
+
+  const chord = (c, out, at, notes, length, options) => notes.forEach(n => rich(c, out, at, n, length, options));
+  const run = (c, out, at, notes, step, length, options) => notes.forEach((n, i) => note(c, out, at + i * step, n, length, options));
+
+  const EFFECTS = {
+    start(c, out, t) {
+      noise(c, out, t, 0.9, { gain: 0.1, from: 300, to: 5000 });
+      boom(c, out, t + 0.05, 0.45);
+      chord(c, out, t + 0.05, [50, 57, 62], 0.7, { attack: 0.03 });
+      boom(c, out, t + 0.75, 0.5);
+      chord(c, out, t + 0.75, [46, 58, 62, 65, 69], 1.7, { attack: 0.03, cutoff: 2200 });
+    },
+    question(c, out, t) {
+      noise(c, out, t, 0.5, { gain: 0.08, from: 400, to: 4000 });
+      boom(c, out, t + 0.1, 0.35);
+      chord(c, out, t + 0.1, [50, 57, 64], 0.9, { attack: 0.04, gain: 0.06 });
+    },
+    // The answer is locked: a hit, then a trembling dissonance until the reveal.
+    lock(c, out, t) {
+      boom(c, out, t, 0.6);
+      for (let i = 0; i < 12; i++) {
+        const g = 0.025 + i * 0.004;
+        rich(c, out, t + 0.15 + i * 0.11, i % 2 ? 62 : 63, 0.16, { gain: g, cutoff: 1100 + i * 110 });
+        rich(c, out, t + 0.15 + i * 0.11, 50, 0.16, { gain: g, cutoff: 800 });
+      }
+      for (const beat of [0.5, 0.95, 1.35]) boom(c, out, t + beat, 0.35);
+    },
+    right(c, out, t) {
+      boom(c, out, t, 0.35);
+      run(c, out, t, [62, 66, 69, 74], 0.08, 0.5, { gain: 0.16, cutoff: 5000 });
+      chord(c, out, t + 0.32, [50, 62, 66, 69], 1.1, { attack: 0.03, cutoff: 2600 });
+    },
+    // A guaranteed sum has been reached.
+    milestone(c, out, t) {
+      boom(c, out, t, 0.45);
+      chord(c, out, t, [55, 62, 67, 71], 0.42, { attack: 0.02, cutoff: 2400 });
+      boom(c, out, t + 0.45, 0.45);
+      chord(c, out, t + 0.45, [57, 64, 69, 73], 0.42, { attack: 0.02, cutoff: 2700 });
+      boom(c, out, t + 0.9, 0.5);
+      chord(c, out, t + 0.9, [50, 62, 66, 69, 74], 1.5, { attack: 0.02, cutoff: 3200 });
+      run(c, out, t + 0.9, [74, 78, 81, 86], 0.09, 0.6, { gain: 0.09, cutoff: 6000 });
+    },
+    wrong(c, out, t) {
+      boom(c, out, t, 0.6);
+      chord(c, out, t, [50, 56, 59], 0.5, { cutoff: 1300 });
+      chord(c, out, t + 0.4, [48, 54, 57], 0.5, { cutoff: 1100 });
+      boom(c, out, t + 0.8, 0.5);
+      for (const n of [46, 53, 58]) rich(c, out, t + 0.8, n, 1.6, { to: n - 3, cutoff: 900, gain: 0.08 });
+    },
+    timeout(c, out, t) {
+      for (let i = 0; i < 3; i++) chord(c, out, t + i * 0.28, [57, 58], 0.22, { cutoff: 1800, gain: 0.08 });
+      boom(c, out, t + 0.86, 0.6);
+      for (const n of [45, 52]) rich(c, out, t + 0.86, n, 1.4, { to: n - 4, cutoff: 900, gain: 0.09 });
+    },
+    tick(c, out, t) {
+      note(c, out, t, 86, 0.06, { type: "square", gain: 0.24, attack: 0.002, cutoff: 3500 });
+      note(c, out, t, 62, 0.12, { gain: 0.4, attack: 0.002 });
+    },
+    fifty(c, out, t) {
+      noise(c, out, t, 0.35, { gain: 0.14, from: 5000, to: 500 });
+      for (const at of [0.3, 0.5]) {
+        boom(c, out, t + at, 0.35);
+        note(c, out, t + at, 69, 0.3, { gain: 0.14, to: 57 });
+      }
+    },
+    phone(c, out, t) {
+      for (const ring of [0, 0.55]) {
+        for (let i = 0; i < 10; i++) note(c, out, t + ring + i * 0.036, i % 2 ? 81 : 77, 0.05, { type: "square", gain: 0.2, attack: 0.003, cutoff: 3000 });
+      }
+    },
+    audience(c, out, t) {
+      noise(c, out, t, 1.2, { gain: 0.07, from: 700, to: 2200 });
+      run(c, out, t, [57, 60, 62, 64, 67, 69], 0.13, 0.3, { gain: 0.15, cutoff: 3000 });
+      chord(c, out, t + 0.8, [57, 64, 69], 0.7, { attack: 0.03 });
+    },
+    walk(c, out, t) {
+      chord(c, out, t, [55, 62, 67, 71], 0.9, { attack: 0.06, cutoff: 1800 });
+      chord(c, out, t + 0.75, [50, 62, 66, 69], 1.8, { attack: 0.06, cutoff: 2000 });
+      run(c, out, t + 0.75, [74, 69, 66, 62], 0.16, 0.7, { gain: 0.09 });
+    },
+    win(c, out, t) {
+      const steps = [[50, 62, 66, 69], [55, 62, 67, 71], [59, 62, 66, 74], [57, 64, 69, 73], [55, 67, 71, 74], [57, 69, 73, 76]];
+      steps.forEach((notes, i) => {
+        boom(c, out, t + i * 0.4, 0.4);
+        chord(c, out, t + i * 0.4, notes, 0.48, { attack: 0.02, cutoff: 2600 });
+      });
+      boom(c, out, t + 2.4, 0.6);
+      noise(c, out, t + 2.4, 1.8, { gain: 0.07, from: 7000, type: "highpass" });
+      chord(c, out, t + 2.4, [50, 57, 62, 66, 69, 74], 3, { attack: 0.02, cutoff: 3600, gain: 0.06 });
+      run(c, out, t + 2.4, [74, 78, 81, 86, 81, 78, 74, 78, 81, 86, 90], 0.14, 0.5, { gain: 0.08, cutoff: 7000 });
+    }
+  };
+  const EFFECT_SECONDS = { start: 2.8, question: 1.4, lock: 1.8, right: 1.8, milestone: 2.8, wrong: 2.8, timeout: 2.6, tick: 0.3, fifty: 1, phone: 1.2, audience: 1.8, walk: 3, win: 6 };
+
+  // Four bars each, in eighth notes. Later loops are faster, lower and more dissonant.
+  const MUSIC = {
+    1: {
+      bpm: 92, pads: [[50, 57, 64], [50, 57, 65], [46, 57, 62], [48, 55, 64]], pad: 0.028,
+      tune: [74, 0, 69, 0, 72, 0, 69, 0, 74, 0, 69, 0, 76, 0, 69, 0, 74, 0, 70, 0, 72, 0, 70, 0, 72, 0, 67, 0, 71, 0, 67, 0],
+      beats: [0, 3], ticks: 4
+    },
+    2: {
+      bpm: 106, pads: [[50, 57, 63], [50, 56, 62], [48, 55, 63], [49, 55, 64]], pad: 0.032,
+      tune: [62, 0, 63, 62, 0, 69, 0, 68, 62, 0, 63, 62, 0, 68, 0, 65, 60, 0, 63, 60, 0, 67, 0, 63, 61, 0, 64, 61, 0, 67, 0, 70],
+      beats: [0, 3, 6], ticks: 2
+    },
+    3: {
+      bpm: 120, pads: [[38, 50, 56], [38, 50, 57], [39, 51, 57], [37, 49, 56]], pad: 0.042,
+      tune: [50, 50, 51, 50, 50, 50, 56, 50, 50, 50, 51, 50, 57, 50, 56, 50, 51, 51, 52, 51, 51, 51, 57, 51, 49, 49, 50, 49, 55, 49, 56, 58],
+      beats: [0, 1, 4, 5], ticks: 1
+    }
+  };
+  const loopSeconds = mood => 32 * 30 / MUSIC[mood].bpm;
+
+  function compose(c, out, t, mood) {
+    const { bpm, pads, pad, tune, beats, ticks } = MUSIC[mood];
+    const step = 30 / bpm;
+    pads.forEach((notes, bar) => chord(c, out, t + bar * 8 * step, notes, 8.6 * step, { attack: 1.2 * step, gain: pad, cutoff: 700 + mood * 150 }));
+    tune.forEach((n, i) => {
+      if (n) note(c, out, t + i * step, n, step * 1.7, { type: mood === 3 ? "sawtooth" : "triangle", gain: mood === 3 ? 0.07 : 0.09, attack: 0.005, cutoff: mood === 3 ? 900 : 2600 });
+      if (beats.includes(i % 8)) boom(c, out, t + i * step, 0.2 + mood * 0.03);
+      if (i % ticks === 0) noise(c, out, t + i * step, 0.04, { gain: 0.03, from: 7000 });
+    });
+  }
+
+  // Compressor and a light echo shared by everything.
+  function output(c) {
+    const input = c.createGain();
+    const limiter = c.createDynamicsCompressor();
+    const echo = c.createDelay(1);
+    const feedback = c.createGain();
+    const level = c.createGain();
+    limiter.threshold.value = -14;
+    limiter.ratio.value = 8;
+    echo.delayTime.value = 0.17;
+    feedback.gain.value = 0.22;
+    level.gain.value = 0.8;
+    input.connect(limiter);
+    input.connect(echo).connect(feedback).connect(echo);
+    feedback.connect(limiter);
+    limiter.connect(level).connect(c.destination);
+    return { input, level };
+  }
+
+  // Play the loop twice and keep the second pass, so notes ringing over the end carry into the start.
+  function loop(mood) {
+    return loops[mood] ||= (async () => {
+      const seconds = loopSeconds(mood);
+      const size = Math.round(seconds * RATE);
+      const c = new OfflineAudioContext(1, size * 2, RATE);
+      compose(c, c.destination, 0, mood);
+      compose(c, c.destination, seconds, mood);
+      const whole = await c.startRendering();
+      const buffer = new AudioBuffer({ length: size, sampleRate: RATE, numberOfChannels: 1 });
+      buffer.copyToChannel(whole.getChannelData(0).subarray(size), 0);
+      return buffer;
+    })();
+  }
+
+  // Must first be called from a click or key press, or the browser stays silent.
+  function wake() {
+    if (!on) return null;
+    if (!live) {
+      try {
+        const c = new AudioContext();
+        live = { c, ...output(c) };
+      } catch { return null; /* no sound here: the game goes on silently */ }
+    }
+    if (live.c.state !== "running" && !document.hidden) live.c.resume().catch(() => {});
+    return live;
+  }
+
+  function play(name) {
+    const a = wake();
+    if (a) EFFECTS[name](a.c, a.input, a.c.currentTime + 0.02);
+  }
+
+  function silence() {
+    if (!current) return;
+    const { source, gain } = current;
+    const now = live.c.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, 0.06);
+    source.stop(now + 0.5);
+    current = null;
+  }
+
+  // Loops take a moment to make, so the next one is prepared ahead. Null if it fails.
+  const prepare = async mood => {
+    try { return await loop(mood); } catch { return null; }
+  };
+
+  async function music(mood) {
+    wanted = mood;
+    if (current?.mood !== mood) silence();
+    if (!mood || !wake()) return;
+    const buffer = await prepare(mood);
+    if (!buffer) return;
+    if (MUSIC[mood + 1]) prepare(mood + 1);
+    if (wanted !== mood || !on || current) return;
+    const source = live.c.createBufferSource();
+    const gain = live.c.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    gain.gain.setValueAtTime(0.0001, live.c.currentTime);
+    gain.gain.setTargetAtTime(0.75, live.c.currentTime + 0.3, 0.4);
+    source.connect(gain).connect(live.input);
+    source.start();
+    current = { mood, source, gain };
+  }
+
+  function setOn(value) {
+    on = value;
+    try { localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* storage unavailable */ }
+    if (!on) silence();
+    live?.level.gain.setTargetAtTime(on ? 0.8 : 0, live.c.currentTime, 0.03);
+    if (on) music(wanted);
+  }
+
+  // No music from a tab or phone screen that is not being looked at.
+  document.addEventListener("visibilitychange", () => {
+    if (!live) return;
+    if (document.hidden) live.c.suspend();
+    else if (on) live.c.resume();
+  });
+
+  // For testing: the finished sound as samples.
+  async function render(name) {
+    const mood = Number(name);
+    const buffer = mood && await loop(mood);
+    const c = new OfflineAudioContext(1, Math.ceil((mood ? buffer.duration : EFFECT_SECONDS[name]) * 44100), 44100);
+    const { input } = output(c);
+    if (mood) {
+      const source = c.createBufferSource();
+      const gain = c.createGain();
+      gain.gain.value = 0.75;
+      source.buffer = buffer;
+      source.connect(gain).connect(input);
+      source.start();
+    } else EFFECTS[name](c, input, 0.02);
+    return c.startRendering();
+  }
+
+  return { play, music, prepare, wake, setOn, render, loop, names: Object.keys(EFFECTS), get on() { return on; }, get state() { return { mood: current?.mood || 0, wanted, context: live?.c.state }; } };
+})();
+</script>
+  <script>
+"use strict";
+
 const PRIZES = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000,
   64000, 125000, 250000, 500000, 1000000];
 const SAFE_LEVELS = [5, 10];
@@ -634,9 +961,22 @@ const $ = id => document.getElementById(id);
 const money = n => "$" + n.toLocaleString("en-US");
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
+// An icon from the page's <symbol> list. With a label it is read aloud, otherwise it is decoration.
+function icon(name, label) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.setAttribute("class", "icon");
+  if (label) {
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", label);
+  } else svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  return svg;
+}
+
 let state = null;
-let soundOn = true;
-let audio = null;
 let clock = null;
 
 function shuffle(list) {
@@ -793,23 +1133,6 @@ function findProblem(questions) {
   return missing < 0 ? "" : `אין שאלות ברמה ${missing + 1}.`;
 }
 
-function tone(notes, length = 0.14) {
-  if (!soundOn) return;
-  audio ||= new AudioContext();
-  notes.forEach((freq, i) => {
-    const at = audio.currentTime + i * length;
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.12, at);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(at);
-    osc.stop(at + length);
-  });
-}
-
 function show(id) {
   for (const s of document.querySelectorAll("#app > section")) s.hidden = s.id !== id;
   document.body.classList.toggle("playing", id === "game");
@@ -828,6 +1151,7 @@ function newGame() {
     return;
   }
   rememberName(name);
+  Sound.wake();
   stopClock();
   state = {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
@@ -878,6 +1202,7 @@ function startClock() {
   stopClock();
   clock = setInterval(() => {
     setTime(state.time - 1);
+    if (state.time > 0 && state.time <= 5) Sound.play("tick");
     if (state.time <= 0) timeOut();
   }, 1000);
 }
@@ -888,7 +1213,8 @@ function timeOut() {
   state.locked = true;
   updateControls();
   $("confirm").textContent = "נגמר הזמן!";
-  tone([220, 165, 110], 0.25);
+  Sound.music(0);
+  Sound.play("timeout");
   setTimeout(() => { if (state === game) finish("timeout"); }, NEXT_DELAY);
 }
 
@@ -899,8 +1225,9 @@ function renderQuestion() {
   $("help").replaceChildren();
   $("help").classList.remove("won-amount");
   $("votes").replaceChildren();
-  // The studio lights change after each guaranteed sum.
-  document.body.dataset.mood = 1 + SAFE_LEVELS.filter(l => l <= state.level).length;
+  // The studio lights and the music change after each guaranteed sum.
+  const mood = 1 + SAFE_LEVELS.filter(l => l <= state.level).length;
+  document.body.dataset.mood = mood;
   $("confirm").replaceChildren();
   $("progress").textContent = `שאלה ${state.level + 1} מתוך ${PRIZES.length}, על ${money(PRIZES[state.level])}`;
   $("question").textContent = q.question;
@@ -930,7 +1257,8 @@ function renderQuestion() {
   }).reverse());
   updateControls();
   $("question").focus();
-  tone([330, 440]);
+  Sound.play(state.level ? "question" : "start");
+  Sound.music(mood);
   setTime(QUESTION_SECONDS);
   startClock();
 }
@@ -968,7 +1296,8 @@ function select(i) {
   state.locked = true;
   updateControls();
   $("confirm").textContent = "ננעל...";
-  tone([220, 220, 220], 0.4);
+  Sound.music(0);
+  Sound.play("lock");
   setTimeout(() => {
     if (state !== game) return;
     const buttons = $("answers").children;
@@ -982,7 +1311,7 @@ function select(i) {
       $("help").textContent = money(PRIZES[state.level]);
       $("help").classList.add("won-amount");
     }
-    tone(right ? [523, 659, 784] : [220, 165, 110], right ? 0.14 : 0.25);
+    Sound.play(!right ? "wrong" : SAFE_LEVELS.includes(state.level + 1) ? "milestone" : "right");
     setTimeout(() => {
       if (state !== game) return;
       if (!right) return finish("lost");
@@ -995,6 +1324,7 @@ function select(i) {
 
 function finish(result) {
   stopClock();
+  Sound.music(0);
   const answered = state.level;
   const safe = SAFE_LEVELS.filter(l => l <= answered).pop() || 0;
   const prize = {
@@ -1014,8 +1344,9 @@ function finish(result) {
   offerSave(prize);
   if (result === "won") {
     celebrate();
-    tone([523, 659, 784, 1047, 784, 1047], 0.2);
+    Sound.play("win");
   }
+  if (result === "walked") Sound.play("walk");
 }
 
 function celebrate() {
@@ -1038,7 +1369,7 @@ function useLifeline(id, run) {
   startClock();
   run(state.questions[state.level]);
   updateControls();
-  tone([660, 880]);
+  Sound.play(id);
 }
 
 const remaining = () => [0, 1, 2, 3].filter(i => !state.removed.includes(i));
@@ -1055,7 +1386,9 @@ function phone(q) {
   // The original's friend can also say "doesn't know"; how often is an assumption.
   const guess = roll < chance ? q.correct : roll < (1 + chance) / 2 ? wrong : null;
   const p = document.createElement("p");
-  p.textContent = "חבר: " + (guess === null ? "לא יודע" : q.answers[guess]);
+  const answer = document.createElement("bdi");
+  answer.textContent = guess === null ? "לא יודע" : q.answers[guess];
+  p.append(icon("phone", "חבר טלפוני"), answer);
   $("help").replaceChildren(p);
 }
 
@@ -1083,7 +1416,7 @@ function audience(q) {
     bar.append(v + "%", track, LETTERS[i]);
     return bar;
   }));
-  $("votes").replaceChildren(bars);
+  $("votes").replaceChildren(icon("audience", "הצבעת הקהל"), bars);
 }
 
 function init() {
@@ -1107,18 +1440,21 @@ function init() {
   $("skip")?.addEventListener("click", startQuestions);
   $("intro-video")?.addEventListener("ended", startQuestions);
   $("intro-video")?.addEventListener("error", () => { if (!$("intro").hidden) startQuestions(); });
-  for (const [id, name, run] of [["fifty", "50:50", fifty], ["phone", "חבר טלפוני", phone], ["audience", "קהל", audience]]) {
-    $(id).addEventListener("click", () => ask(`להשתמש בגלגל ההצלה ${name}?`, "כן", () => useLifeline(id, run)));
+  for (const [id, name, run] of [["fifty", "ב-50:50", fifty], ["phone", "בחבר טלפוני", phone], ["audience", "בקהל", audience]]) {
+    $(id).addEventListener("click", () => ask(`להשתמש ${name}?`, "כן", () => useLifeline(id, run)));
   }
   $("walk").addEventListener("click", () => {
     if (state.locked) return;
     ask(`לפרוש עם ${money(state.level ? PRIZES[state.level - 1] : 0)}?`, "פורשים", () => finish("walked"));
   });
-  $("sound").addEventListener("click", () => {
-    soundOn = !soundOn;
-    $("sound").setAttribute("aria-pressed", soundOn);
-    $("sound").textContent = soundOn ? "צליל פועל" : "צליל כבוי";
-  });
+  const showSound = () => {
+    $("sound").setAttribute("aria-pressed", Sound.on);
+    $("sound").title = Sound.on ? "השתקת הצליל" : "הפעלת הצליל";
+    $("sound").replaceChildren(icon(Sound.on ? "sound" : "mute"));
+  };
+  showSound();
+  Sound.prepare(1);
+  $("sound").addEventListener("click", () => { Sound.setOn(!Sound.on); showSound(); });
   document.addEventListener("keydown", e => {
     if (!$("game").hidden && !e.ctrlKey && !e.altKey && !e.metaKey && /^[1-4]$/.test(e.key)) select(Number(e.key) - 1);
   });
