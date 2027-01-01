@@ -595,6 +595,7 @@ h1 {
 /* Game */
 #game::before { background: linear-gradient(rgb(8 12 28 / .94), rgb(5 7 16 / .97)); border-inline-end: 1px solid var(--hair); box-shadow: none; }
 .lifelines button { background: rgb(28 40 84 / .9); border: 1.5px solid #7f9ce0; border-radius: 99px; }
+#fifty .icon { width: 54px; }
 .lifelines button:hover:enabled { box-shadow: none; background: #31458c; border-color: #fff; }
 .lifelines button[data-used="1"] { opacity: .55; color: #8b96b3; border-color: #4a5674; }
 .lifelines button[data-used="1"]::after {
@@ -635,6 +636,7 @@ h1 {
   #start .lobby, #end .lobby { grid-template-columns: minmax(0, 560px); justify-content: center; }
   #start, #end { justify-content: flex-start; }
   .entry { gap: .9rem; }
+  #fifty .icon { width: 45px; }
 }
 @media (min-width: 861px) and (max-height: 680px) {
   #start .entry { gap: .75rem; }
@@ -675,7 +677,7 @@ body:not(.playing) .stage .lights { opacity: .3; }
   </div>
   <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
     <path id="gem" d="M0-7L6 0 0 7-6 0z"/>
-    <symbol id="i-fifty" viewBox="0 0 32 24"><rect x="1" y="2.5" width="13.5" height="8" rx="4"/><rect x="17.5" y="13.5" width="13.5" height="8" rx="4"/><path d="M21 3l6.5 7M27.5 3L21 10M4.5 14l6.5 7M11 14l-6.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-fifty" viewBox="0 0 54 24"><text x="27" y="19" text-anchor="middle" direction="ltr" font-size="20" font-weight="800">50:50</text></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 2.500l3 .9 1 4.6-2.2 1.900a13 13 0 005.7 5.700l1.9-2.2 4.6 1 .9 3c-.3 2.3-2 3.8-4.3 3.600C9.8 20.3 3.7 14.2 3 6.8 2.8 4.5 4.3 2.8 6.6 2.500z"/></symbol>
     <symbol id="i-audience" viewBox="0 0 32 24"><circle cx="16" cy="7" r="4"/><path d="M8.5 21c0-5.5 3-8.5 7.5-8.500s7.5 3 7.5 8.500z"/><circle cx="6" cy="9" r="3"/><circle cx="26" cy="9" r="3"/><path d="M.5 20c0-4.5 2-7 5.5-7 1.2 0 2.2.3 3 .8C7.4 15.5 6.7 17.5 6.6 20zM31.5 20c0-4.5-2-7-5.5-7-1.2 0-2.2.3-3 .8 1.6 1.7 2.3 3.7 2.4 6.200z"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M2.5 9v6h4l5.5 4.500v-15L6.5 9z"/><path d="M15 8.500a5 5 0 010 7M17.8 5.500a9.2 9.2 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -1242,7 +1244,7 @@ const Sound = (() => {
         live = { c, ...output(c) };
       } catch { return null; /* no sound here: the game goes on silently */ }
     }
-    if (live.c.state !== "running" && !document.hidden) live.c.resume().catch(() => {});
+    if (live.c.state !== "running") live.c.resume().catch(() => {});
     return live;
   }
 
@@ -1293,11 +1295,10 @@ const Sound = (() => {
     if (on) music(wanted);
   }
 
-  // No music from a tab or phone screen that is not being looked at.
+  // The sound goes on when the player looks at another tab. Some phones stop it
+  // themselves, so start it again when the player comes back.
   document.addEventListener("visibilitychange", () => {
-    if (!live) return;
-    if (document.hidden) live.c.suspend();
-    else if (on) live.c.resume();
+    if (live && on && !document.hidden && live.c.state !== "running") live.c.resume().catch(() => {});
   });
 
   // For testing: the finished sound as samples.
