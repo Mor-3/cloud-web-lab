@@ -190,12 +190,15 @@ h1 {
 .clock.low { --ring: #ff5a3c; }
 .clock.low span { color: #ff9a86; }
 
-.screen-area { flex: 1; min-height: 7.2rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
+.screen-area { position: relative; flex: 1; min-height: 7.2rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
 .help p, #votes { display: flex; align-items: center; gap: .7rem; }
 .help .icon, #votes .icon { color: var(--orange); }
 .help:empty, #votes:empty { display: none; }
 .help, #votes { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: .6rem 1.2rem; font-size: 1.2rem; animation: rise .35s; }
-.help.won-amount { border: 0; background: radial-gradient(closest-side, rgb(2 5 24 / .9), transparent); padding: 1rem 4rem; font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1.1; font-weight: 900; color: var(--gold); text-shadow: 0 0 26px rgb(245 154 44 / .8); }
+/* The prize floats over the help panels, so showing it never moves the question. */
+.amount { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1; font-weight: 900; color: var(--gold); text-shadow: 0 0 26px rgb(245 154 44 / .8), 0 2px 10px #000; }
+.amount:empty { display: none; }
+.amount:not(:empty) ~ * { visibility: hidden; }
 .board > .progress { width: fit-content; padding: .1rem 1.2rem; border-radius: 99px; background: rgb(3 6 26 / .75); text-align: center; color: var(--gold); font-weight: 600; }
 
 /* Six-sided bars: the outer shape is the border, ::before is the fill.
@@ -321,13 +324,17 @@ h1 {
   .answer { min-height: 46px; padding-block: .3rem; }
   .confirm { min-height: 46px; }
 }
-@media (min-width: 561px) and (max-height: 480px) {
+@media (max-width: 560px) and (max-height: 560px) {
+  .screen-area { min-height: 2.4rem; }
+  .amount { font-size: 2.2rem; }
+}
+@media (min-width: 561px) and (max-height: 560px) {
   .board { padding-block: .3rem 0; gap: .25rem; }
   .clock { width: 46px; height: 46px; }
   .clock span { font-size: 1.15rem; }
   .screen-area { min-height: 2.5rem; }
   .help, #votes { padding: .15rem .8rem; font-size: 1rem; }
-  .help.won-amount { font-size: 2.2rem; padding-block: .2rem; }
+  .amount { font-size: 2.2rem; }
   .bar { font-size: .8rem; line-height: 1.15; }
   .bar .track { height: 22px; }
   .progress { font-size: .85rem; line-height: 1.3; }
@@ -339,7 +346,7 @@ h1 {
   .ladder li { font-size: .9rem; line-height: 1.2; }
   .lifelines { padding-block: .3rem; }
 }
-@media (min-width: 561px) and (max-width: 860px) and (max-height: 480px) {
+@media (min-width: 561px) and (max-width: 860px) and (max-height: 560px) {
   #game { position: relative; }
   .lifelines { position: absolute; z-index: 2; top: 0; inset-inline-start: 6.3rem; gap: .3rem; }
   .lifelines button { width: 58px; }
@@ -458,6 +465,7 @@ h1 {
           <button id="sound" aria-label="צליל" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
         </div>
         <div class="screen-area">
+          <div id="amount" class="amount" aria-live="polite"></div>
           <div id="help" class="help" aria-live="polite"></div>
           <div id="votes" aria-live="polite"></div>
         </div>
@@ -483,7 +491,7 @@ h1 {
     </section>
   </main>
   <script>
-// Placeholder questions written for this rebuild. None come from the original game.
+// Questions written for this rebuild. None come from the original game.
 // level: 1 (easiest) to 15. category: a key of CATEGORIES in game.js.
 // correct: index of the right answer. The game shuffles the answers on screen.
 // Every level needs at least one question.
@@ -616,7 +624,127 @@ window.QUESTIONS = [
   {"id": 117, "level": 15, "category": "history", "question": "איזו שושלת שלטה בסין מיד לפני שושלת מינג?", "answers": ["יואן", "סונג", "טאנג", "צ'ינג"], "correct": 0},
   {"id": 118, "level": 15, "category": "literature_music", "question": "מי הלחין את האופרה \"ווצק\"?", "answers": ["אלבן ברג", "ארנולד שנברג", "אנטון וברן", "ריכרד שטראוס"], "correct": 0},
   {"id": 119, "level": 15, "category": "history", "question": "באיזו שנה נחתם חוזה טורדסיאס?", "answers": ["1494", "1479", "1506", "1529"], "correct": 0},
-  {"id": 120, "level": 15, "category": "literature_music", "question": "מי כתב את \"האיש ללא תכונות\"?", "answers": ["רוברט מוזיל", "הרמן ברוך", "שטפן צווייג", "יוזף רות"], "correct": 0}
+  {"id": 120, "level": 15, "category": "literature_music", "question": "מי כתב את \"האיש ללא תכונות\"?", "answers": ["רוברט מוזיל", "הרמן ברוך", "שטפן צווייג", "יוזף רות"], "correct": 0},
+  {"id": 130, "level": 1, "category": "israel", "question": "אילו צבעים מופיעים בדגל ישראל?", "answers": ["כחול ולבן", "אדום ולבן", "ירוק ולבן", "שחור ולבן"], "correct": 0},
+  {"id": 131, "level": 1, "category": "israel", "question": "באיזה חג נוהגים לאכול מצות?", "answers": ["פסח", "פורים", "שבועות", "סוכות"], "correct": 0},
+  {"id": 132, "level": 1, "category": "food_sport", "question": "מאיזה פרי מכינים גואקמולי?", "answers": ["אבוקדו", "מלפפון", "קיווי", "תפוח"], "correct": 0},
+  {"id": 133, "level": 1, "category": "food_sport", "question": "מאיזה פרי מכינים יין בדרך כלל?", "answers": ["ענבים", "בננות", "תפוזים", "אבטיח"], "correct": 0},
+  {"id": 134, "level": 1, "category": "entertainment", "question": "מה צבע עורו של שרק, גיבור סרטי ההנפשה?", "answers": ["ירוק", "כחול", "סגול", "צהוב"], "correct": 0},
+  {"id": 135, "level": 1, "category": "science", "question": "איזה חרק מייצר את הדבש שאנחנו אוכלים?", "answers": ["דבורה", "זבוב", "נמלה", "פרפר"], "correct": 0},
+  {"id": 136, "level": 1, "category": "science", "question": "כמה חודשים יש בשנה?", "answers": ["12", "10", "11", "13"], "correct": 0},
+  {"id": 137, "level": 1, "category": "literature_music", "question": "מה קרה לאפו של פינוקיו כששיקר?", "answers": ["התארך", "התקצר", "האדים", "נעלם"], "correct": 0},
+  {"id": 138, "level": 2, "category": "israel", "question": "מהו שמו של ההמנון הלאומי של ישראל?", "answers": ["התקווה", "ירושלים של זהב", "הללויה", "שיר לשלום"], "correct": 0},
+  {"id": 139, "level": 2, "category": "israel", "question": "באיזה חג נוהגים להתחפש?", "answers": ["פורים", "פסח", "שבועות", "ראש השנה"], "correct": 0},
+  {"id": 140, "level": 2, "category": "food_sport", "question": "ממה מכינים טחינה?", "answers": ["שומשום", "גרגירי חומוס", "עדשים", "שקדים"], "correct": 0},
+  {"id": 141, "level": 2, "category": "food_sport", "question": "באיזה ענף ספורט נערך טורניר ווימבלדון?", "answers": ["טניס", "גולף", "כדורגל", "שחייה"], "correct": 0},
+  {"id": 142, "level": 2, "category": "entertainment", "question": "באיזה סרט של דיסני מופיעות האחיות אלזה ואנה?", "answers": ["לשבור את הקרח", "מואנה", "בת הים הקטנה", "מולאן"], "correct": 0},
+  {"id": 143, "level": 2, "category": "countries", "question": "באיזו יבשת נמצאת ברזיל?", "answers": ["דרום אמריקה", "אפריקה", "אסיה", "אירופה"], "correct": 0},
+  {"id": 144, "level": 2, "category": "science", "question": "כמה צלעות יש למשולש?", "answers": ["3", "4", "5", "6"], "correct": 0},
+  {"id": 145, "level": 2, "category": "literature_music", "question": "עם מי גרה שלגייה ביער?", "answers": ["שבעה גמדים", "שלושה דובים", "שני אחים", "שלושה חזירונים"], "correct": 0},
+  {"id": 146, "level": 3, "category": "israel", "question": "מה מציינים בט\"ו בשבט?", "answers": ["ראש השנה לאילנות", "מתן תורה", "יציאת מצרים", "נס פך השמן"], "correct": 0},
+  {"id": 147, "level": 3, "category": "israel", "question": "מהו אגם המים המתוקים הגדול בישראל?", "answers": ["הכנרת", "אגם החולה", "אגם רם", "אגם ירוחם"], "correct": 0},
+  {"id": 148, "level": 3, "category": "food_sport", "question": "איזה ירק גורם לעיניים לדמוע כשחותכים אותו?", "answers": ["בצל", "מלפפון", "גזר", "קישוא"], "correct": 0},
+  {"id": 149, "level": 3, "category": "food_sport", "question": "כמה טבעות יש בסמל האולימפי?", "answers": ["5", "4", "6", "7"], "correct": 0},
+  {"id": 150, "level": 3, "category": "entertainment", "question": "מהי זהותו הסודית של ספיידרמן המקורי?", "answers": ["פיטר פארקר", "ברוס ויין", "קלארק קנט", "טוני סטארק"], "correct": 0},
+  {"id": 151, "level": 3, "category": "literature_music", "question": "באיזה בית ספר לומד הארי פוטר?", "answers": ["הוגוורטס", "נרניה", "גונדור", "ארץ עוץ"], "correct": 0},
+  {"id": 152, "level": 3, "category": "countries", "question": "באיזו מדינה נמצא הטאג' מהאל?", "answers": ["הודו", "פקיסטן", "איראן", "תאילנד"], "correct": 0},
+  {"id": 153, "level": 3, "category": "history", "question": "מה הייתה שפתם של הרומאים הקדומים?", "answers": ["לטינית", "ערבית", "סינית", "רוסית"], "correct": 0},
+  {"id": 154, "level": 4, "category": "israel", "question": "איזו עיר מכונה \"בירת הנגב\"?", "answers": ["באר שבע", "אשדוד", "ערד", "דימונה"], "correct": 0},
+  {"id": 155, "level": 4, "category": "food_sport", "question": "ממה מכינים טופו?", "answers": ["פולי סויה", "אורז", "חיטה", "תירס"], "correct": 0},
+  {"id": 156, "level": 4, "category": "entertainment", "question": "באיזו עיר בדיונית פועל באטמן?", "answers": ["גות'אם", "מטרופוליס", "ספרינגפילד", "סטאר סיטי"], "correct": 0},
+  {"id": 157, "level": 4, "category": "entertainment", "question": "כמה ילדים יש להומר ולמארג' סימפסון?", "answers": ["3", "2", "4", "5"], "correct": 0},
+  {"id": 158, "level": 4, "category": "countries", "question": "מהי בירת איטליה?", "answers": ["רומא", "מילאנו", "ונציה", "פירנצה"], "correct": 0},
+  {"id": 159, "level": 4, "category": "science", "question": "איזה כוכב לכת מכונה \"הכוכב האדום\"?", "answers": ["מאדים", "נוגה", "צדק", "נפטון"], "correct": 0},
+  {"id": 160, "level": 4, "category": "history", "question": "איזו ספינה טבעה ב-1912 אחרי שהתנגשה בקרחון?", "answers": ["טיטניק", "לוזיטניה", "בריטניק", "ביסמרק"], "correct": 0},
+  {"id": 161, "level": 4, "category": "literature_music", "question": "איזה מכלי הקשת הבאים הוא הגדול ביותר?", "answers": ["קונטרבס", "צ'לו", "ויולה", "כינור"], "correct": 0},
+  {"id": 162, "level": 5, "category": "israel", "question": "מי הייתה האישה הראשונה שכיהנה כראש ממשלת ישראל?", "answers": ["גולדה מאיר", "ציפי לבני", "שולמית אלוני", "גאולה כהן"], "correct": 0},
+  {"id": 163, "level": 5, "category": "israel", "question": "ענפי איזה עץ מופיעים בסמל מדינת ישראל?", "answers": ["זית", "תאנה", "דקל", "ארז"], "correct": 0},
+  {"id": 164, "level": 5, "category": "food_sport", "question": "מאיזו מדינה מגיעה גבינת גאודה?", "answers": ["הולנד", "שווייץ", "צרפת", "איטליה"], "correct": 0},
+  {"id": 165, "level": 5, "category": "food_sport", "question": "כמה גומות יש במסלול גולף מלא?", "answers": ["18", "9", "12", "24"], "correct": 0},
+  {"id": 166, "level": 5, "category": "entertainment", "question": "איזו להקה הקליטה את \"רפסודיה בוהמית\"?", "answers": ["קווין", "הביטלס", "אבבא", "לד זפלין"], "correct": 0},
+  {"id": 167, "level": 5, "category": "entertainment", "question": "מי גילם את ג'ק בסרט \"טיטניק\" מ-1997?", "answers": ["לאונרדו דיקפריו", "בראד פיט", "טום קרוז", "מאט דיימון"], "correct": 0},
+  {"id": 168, "level": 5, "category": "science", "question": "כמה כוכבי לכת יש במערכת השמש?", "answers": ["8", "7", "9", "10"], "correct": 0},
+  {"id": 169, "level": 5, "category": "literature_music", "question": "מי כתב את \"הרפתקאות אליס בארץ הפלאות\"?", "answers": ["לואיס קרול", "רואלד דאל", "מארק טוויין", "צ'ארלס דיקנס"], "correct": 0},
+  {"id": 170, "level": 6, "category": "israel", "question": "מהי הציפור הלאומית של ישראל?", "answers": ["דוכיפת", "בולבול", "סנונית", "חסידה"], "correct": 0},
+  {"id": 171, "level": 6, "category": "israel", "question": "מי היה הנשיא הראשון של מדינת ישראל?", "answers": ["חיים ויצמן", "יצחק בן-צבי", "זלמן שזר", "אפרים קציר"], "correct": 0},
+  {"id": 172, "level": 6, "category": "food_sport", "question": "באיזו עיר באיטליה נולדה הפיצה המודרנית?", "answers": ["נאפולי", "מילאנו", "ונציה", "טורינו"], "correct": 0},
+  {"id": 173, "level": 6, "category": "food_sport", "question": "באיזה ענף ספורט זכה מייקל פלפס במדליות אולימפיות?", "answers": ["שחייה", "אתלטיקה", "התעמלות", "חתירה"], "correct": 0},
+  {"id": 174, "level": 6, "category": "entertainment", "question": "מאיזו מדינה הגיעה להקת אבבא?", "answers": ["שוודיה", "נורווגיה", "דנמרק", "הולנד"], "correct": 0},
+  {"id": 175, "level": 6, "category": "countries", "question": "מהי בירת פורטוגל?", "answers": ["ליסבון", "פורטו", "מדריד", "סביליה"], "correct": 0},
+  {"id": 176, "level": 6, "category": "history", "question": "באיזו שנה פרצה מלחמת העולם השנייה?", "answers": ["1939", "1914", "1941", "1945"], "correct": 0},
+  {"id": 177, "level": 6, "category": "science", "question": "מהו היסוד הכימי הקל ביותר?", "answers": ["מימן", "הליום", "חמצן", "ליתיום"], "correct": 0},
+  {"id": 178, "level": 7, "category": "israel", "question": "באיזו שנה פרצה מלחמת יום הכיפורים?", "answers": ["1973", "1967", "1956", "1982"], "correct": 0},
+  {"id": 179, "level": 7, "category": "israel", "question": "מי כתבה את \"ירושלים של זהב\"?", "answers": ["נעמי שמר", "נורית הירש", "רחל שפירא", "לאה גולדברג"], "correct": 0},
+  {"id": 180, "level": 7, "category": "food_sport", "question": "מאיזו מדינה מגיע הקימצ'י?", "answers": ["קוריאה", "יפן", "וייטנאם", "תאילנד"], "correct": 0},
+  {"id": 181, "level": 7, "category": "entertainment", "question": "מי גילם את אינדיאנה ג'ונס ב\"שודדי התיבה האבודה\"?", "answers": ["הריסון פורד", "שון קונרי", "מל גיבסון", "ברוס ויליס"], "correct": 0},
+  {"id": 182, "level": 7, "category": "entertainment", "question": "איזו להקה הקליטה את האלבום \"הצד האפל של הירח\"?", "answers": ["פינק פלויד", "הרולינג סטונז", "לד זפלין", "דיפ פרפל"], "correct": 0},
+  {"id": 183, "level": 7, "category": "countries", "question": "איזה נהר עובר בפריז?", "answers": ["הסן", "הריין", "הדנובה", "הרון"], "correct": 0},
+  {"id": 184, "level": 7, "category": "science", "question": "איזו תרופה גילה אלכסנדר פלמינג ב-1928?", "answers": ["פניצילין", "אספירין", "אינסולין", "מורפיום"], "correct": 0},
+  {"id": 185, "level": 7, "category": "history", "question": "מי הייתה המלכה האחרונה של ממלכת תלמי במצרים?", "answers": ["קלאופטרה", "נפרטיטי", "חתשפסות", "נפרטרי"], "correct": 0},
+  {"id": 186, "level": 8, "category": "israel", "question": "באיזו שנה נחתם הסכם השלום בין ישראל למצרים?", "answers": ["1979", "1973", "1977", "1982"], "correct": 0},
+  {"id": 187, "level": 8, "category": "entertainment", "question": "מי זכה או זכתה באירוויזיון 1998 בשם ישראל?", "answers": ["דנה אינטרנשיונל", "עפרה חזה", "ירדנה ארזי", "ריטה"], "correct": 0},
+  {"id": 188, "level": 8, "category": "food_sport", "question": "מאיזה פרח מפיקים את התבלין זעפרן?", "answers": ["כרכום", "יקינטון", "נרקיס", "צבעוני"], "correct": 0},
+  {"id": 189, "level": 8, "category": "food_sport", "question": "מי קבע ב-2009 שיא עולם של 9.58 שניות בריצת 100 מטר?", "answers": ["יוסיין בולט", "אסאפה פאוול", "טייסון גיי", "ג'סטין גטלין"], "correct": 0},
+  {"id": 190, "level": 8, "category": "countries", "question": "מהי בירת מרוקו?", "answers": ["רבאט", "קזבלנקה", "מרקש", "פאס"], "correct": 0},
+  {"id": 191, "level": 8, "category": "science", "question": "איזו חומצה מפרישה הקיבה כדי לעזור בעיכול?", "answers": ["חומצת מלח", "חומצה גופרתית", "חומצה חנקתית", "חומצת לימון"], "correct": 0},
+  {"id": 192, "level": 8, "category": "literature_music", "question": "מי כתב את הרומן \"1984\"?", "answers": ["ג'ורג' אורוול", "אלדוס האקסלי", "ריי ברדבורי", "ה. ג'. ולס"], "correct": 0},
+  {"id": 193, "level": 8, "category": "history", "question": "מי היה נשיא ארצות הברית בתחילת מלחמת האזרחים האמריקאית?", "answers": ["אברהם לינקולן", "יוליסס גרנט", "אנדרו ג'קסון", "תומאס ג'פרסון"], "correct": 0},
+  {"id": 194, "level": 9, "category": "israel", "question": "מי עמד בראש המתבצרים במצדה, לפי יוספוס?", "answers": ["אלעזר בן יאיר", "יוחנן מגוש חלב", "שמעון בר גיורא", "שמעון בר כוכבא"], "correct": 0},
+  {"id": 195, "level": 9, "category": "entertainment", "question": "באיזו שנה זכתה ישראל לראשונה באירוויזיון?", "answers": ["1978", "1973", "1979", "1998"], "correct": 0},
+  {"id": 196, "level": 9, "category": "food_sport", "question": "איזו מדינה אירחה את המונדיאל ב-1998?", "answers": ["צרפת", "ארצות הברית", "איטליה", "גרמניה"], "correct": 0},
+  {"id": 197, "level": 9, "category": "entertainment", "question": "מי ביים את \"ספרות זולה\"?", "answers": ["קוונטין טרנטינו", "מרטין סקורסזה", "האחים כהן", "דייוויד פינצ'ר"], "correct": 0},
+  {"id": 198, "level": 9, "category": "literature_music", "question": "מי הלחין את \"אגם הברבורים\"?", "answers": ["פיוטר איליץ' צ'ייקובסקי", "סרגיי פרוקופייב", "סרגיי רחמנינוב", "דמיטרי שוסטקוביץ'"], "correct": 0},
+  {"id": 199, "level": 9, "category": "history", "question": "מי היה מנהיג ברית המועצות בזמן משבר הטילים בקובה?", "answers": ["ניקיטה חרושצ'וב", "יוסיף סטלין", "לאוניד ברז'נייב", "מיכאיל גורבצ'וב"], "correct": 0},
+  {"id": 200, "level": 9, "category": "countries", "question": "מהי בירת טורקיה?", "answers": ["אנקרה", "איסטנבול", "איזמיר", "אנטליה"], "correct": 0},
+  {"id": 201, "level": 9, "category": "science", "question": "מהי העצם הארוכה ביותר בגוף האדם?", "answers": ["עצם הירך", "עצם הזרוע", "עצם השוק", "עצם הבריח"], "correct": 0},
+  {"id": 202, "level": 10, "category": "israel", "question": "באיזו שנה נערך מבצע אנטבה?", "answers": ["1976", "1972", "1973", "1981"], "correct": 0},
+  {"id": 203, "level": 10, "category": "israel", "question": "מי היה הרמטכ\"ל במלחמת ששת הימים?", "answers": ["יצחק רבין", "משה דיין", "חיים בר-לב", "דוד אלעזר"], "correct": 0},
+  {"id": 204, "level": 10, "category": "food_sport", "question": "כמה כדורים אדומים יש על השולחן בתחילת משחק סנוקר רגיל?", "answers": ["15", "10", "12", "21"], "correct": 0},
+  {"id": 205, "level": 10, "category": "food_sport", "question": "מאיזה דגן מכינים את המשקה היפני סאקה?", "answers": ["אורז", "שעורה", "חיטה", "תירס"], "correct": 0},
+  {"id": 206, "level": 10, "category": "entertainment", "question": "מי הלחין את המוזיקה לסרט \"מלחמת הכוכבים\" מ-1977?", "answers": ["ג'ון ויליאמס", "הנס צימר", "אניו מוריקונה", "דני אלפמן"], "correct": 0},
+  {"id": 207, "level": 10, "category": "countries", "question": "מהי בירת ברזיל?", "answers": ["ברזיליה", "ריו דה ז'ניירו", "סאו פאולו", "סלבדור"], "correct": 0},
+  {"id": 208, "level": 10, "category": "science", "question": "לאיזה יסוד כימי מספר אטומי 6?", "answers": ["פחמן", "חנקן", "חמצן", "בורון"], "correct": 0},
+  {"id": 209, "level": 10, "category": "literature_music", "question": "מי כתב את \"מאדאם בובארי\"?", "answers": ["גוסטב פלובר", "אמיל זולא", "אונורה דה בלזק", "סטנדל"], "correct": 0},
+  {"id": 210, "level": 11, "category": "israel", "question": "מי היה הנשיא השני של מדינת ישראל?", "answers": ["יצחק בן-צבי", "זלמן שזר", "אפרים קציר", "יצחק נבון"], "correct": 0},
+  {"id": 211, "level": 11, "category": "israel", "question": "באיזו שנה נוסדה תל אביב?", "answers": ["1909", "1882", "1921", "1934"], "correct": 0},
+  {"id": 212, "level": 11, "category": "food_sport", "question": "באיזה ענף ספורט מתחרות נבחרות על גביע דייוויס?", "answers": ["טניס", "גולף", "כדורעף", "שיט"], "correct": 0},
+  {"id": 213, "level": 11, "category": "entertainment", "question": "מי ביים את \"2001: אודיסיאה בחלל\"?", "answers": ["סטנלי קובריק", "רידלי סקוט", "ג'ורג' לוקאס", "אנדריי טרקובסקי"], "correct": 0},
+  {"id": 214, "level": 11, "category": "history", "question": "מי נחשב לקיסר הראשון של רומא?", "answers": ["אוגוסטוס", "יוליוס קיסר", "נירון", "טיבריוס"], "correct": 0},
+  {"id": 215, "level": 11, "category": "countries", "question": "באיזו מדינה נמצא המקדש אנגקור ואט?", "answers": ["קמבודיה", "תאילנד", "וייטנאם", "לאוס"], "correct": 0},
+  {"id": 216, "level": 11, "category": "science", "question": "מי פרסם ב-1543 ספר שלפיו כדור הארץ מקיף את השמש?", "answers": ["ניקולאוס קופרניקוס", "גלילאו גליליי", "יוהנס קפלר", "טיכו ברהה"], "correct": 0},
+  {"id": 217, "level": 11, "category": "literature_music", "question": "מי כתב את \"המשפט\"?", "answers": ["פרנץ קפקא", "הרמן הסה", "ברטולט ברכט", "מקס ברוד"], "correct": 0},
+  {"id": 218, "level": 12, "category": "israel", "question": "מי היה ראש הממשלה השני של ישראל?", "answers": ["משה שרת", "לוי אשכול", "פנחס לבון", "יגאל אלון"], "correct": 0},
+  {"id": 219, "level": 12, "category": "food_sport", "question": "איזו עיר אירחה את רוב התחרויות במשחקי הקיץ האולימפיים ב-1956?", "answers": ["מלבורן", "הלסינקי", "רומא", "טוקיו"], "correct": 0},
+  {"id": 220, "level": 12, "category": "food_sport", "question": "מאיזו מדינה מגיעה גבינת חלומי?", "answers": ["קפריסין", "ספרד", "צרפת", "שווייץ"], "correct": 0},
+  {"id": 221, "level": 12, "category": "entertainment", "question": "מי ביים את \"החותם השביעי\"?", "answers": ["אינגמר ברגמן", "פדריקו פליני", "לואיס בוניואל", "רומן פולנסקי"], "correct": 0},
+  {"id": 222, "level": 12, "category": "history", "question": "מי היה הקנצלר הראשון של הקיסרות הגרמנית?", "answers": ["אוטו פון ביסמרק", "קונרד אדנאואר", "פאול פון הינדנבורג", "פרידריך אברט"], "correct": 0},
+  {"id": 223, "level": 12, "category": "countries", "question": "מהי בירת מיאנמר?", "answers": ["נייפידאו", "יאנגון", "מנדליי", "באגו"], "correct": 0},
+  {"id": 224, "level": 12, "category": "science", "question": "מהו המספר האטומי של ברזל?", "answers": ["26", "24", "28", "29"], "correct": 0},
+  {"id": 225, "level": 12, "category": "literature_music", "question": "מי כתבה את \"אל המגדלור\"?", "answers": ["וירג'יניה וולף", "אגאתה כריסטי", "ג'ורג' אליוט", "שרלוט ברונטה"], "correct": 0},
+  {"id": 226, "level": 13, "category": "israel", "question": "מי עיצבו את סמל מדינת ישראל?", "answers": ["גבריאל ומקסים שמיר", "זאב רבן ובוריס שץ", "פרנץ קראוס ורודי דויטש", "מרסל ינקו ונחום גוטמן"], "correct": 0},
+  {"id": 227, "level": 13, "category": "israel", "question": "באיזו שנה נחנכה האוניברסיטה העברית בירושלים?", "answers": ["1925", "1912", "1936", "1948"], "correct": 0},
+  {"id": 228, "level": 13, "category": "food_sport", "question": "מי הייתה המתעמלת הראשונה שקיבלה ציון 10 מושלם במשחקים האולימפיים?", "answers": ["נדיה קומנצ'י", "אולגה קורבוט", "לריסה לטינינה", "נלי קים"], "correct": 0},
+  {"id": 229, "level": 13, "category": "entertainment", "question": "מי ביים את \"גונבי האופניים\"?", "answers": ["ויטוריו דה סיקה", "רוברטו רוסליני", "פדריקו פליני", "לוקינו ויסקונטי"], "correct": 0},
+  {"id": 230, "level": 13, "category": "history", "question": "באיזו שנה הוכתר קרל הגדול לקיסר ברומא?", "answers": ["800", "732", "843", "962"], "correct": 0},
+  {"id": 231, "level": 13, "category": "countries", "question": "מהי בירת קירגיזסטן?", "answers": ["בישקק", "טשקנט", "דושנבה", "אשגבאט"], "correct": 0},
+  {"id": 232, "level": 13, "category": "science", "question": "מי גילה את כוכב הלכת אורנוס ב-1781?", "answers": ["ויליאם הרשל", "יוהאן גאלה", "קלייד טומבו", "אדמונד היילי"], "correct": 0},
+  {"id": 233, "level": 13, "category": "literature_music", "question": "מי הלחין את \"תמונות בתערוכה\"?", "answers": ["מודסט מוסורגסקי", "אלכסנדר בורודין", "ניקולאי רימסקי-קורסקוב", "מילי בלקירב"], "correct": 0},
+  {"id": 234, "level": 14, "category": "israel", "question": "מי היה הרמטכ\"ל הראשון של צה\"ל?", "answers": ["יעקב דורי", "יגאל ידין", "מרדכי מקלף", "משה דיין"], "correct": 0},
+  {"id": 235, "level": 14, "category": "food_sport", "question": "באיזו שנה זכתה מכבי תל אביב לראשונה בגביע אירופה לאלופות בכדורסל?", "answers": ["1977", "1970", "1981", "2001"], "correct": 0},
+  {"id": 236, "level": 14, "category": "food_sport", "question": "באיזו עיר נערכו משחקי החורף האולימפיים הראשונים, ב-1924?", "answers": ["שאמוני", "סנט מוריץ", "לייק פלאסיד", "אוסלו"], "correct": 0},
+  {"id": 237, "level": 14, "category": "entertainment", "question": "מי ביים את \"אוניית הקרב פוטיומקין\"?", "answers": ["סרגיי אייזנשטיין", "דזיגה ורטוב", "וסבולוד פודובקין", "אלכסנדר דובז'נקו"], "correct": 0},
+  {"id": 238, "level": 14, "category": "history", "question": "באיזו שנה פורסם אדיקט נאנט?", "answers": ["1598", "1572", "1618", "1685"], "correct": 0},
+  {"id": 239, "level": 14, "category": "countries", "question": "מהי בירת סורינאם?", "answers": ["פרמריבו", "ג'ורג'טאון", "קאיין", "בלמופן"], "correct": 0},
+  {"id": 240, "level": 14, "category": "science", "question": "מי גילה את הנייטרון ב-1932?", "answers": ["ג'יימס צ'דוויק", "ארנסט רתרפורד", "אנריקו פרמי", "נילס בוהר"], "correct": 0},
+  {"id": 241, "level": 14, "category": "literature_music", "question": "מי כתב את הרומן \"אובלומוב\"?", "answers": ["איוואן גונצ'רוב", "איוואן טורגנייב", "ניקולאי גוגול", "מיכאיל לרמונטוב"], "correct": 0},
+  {"id": 242, "level": 15, "category": "israel", "question": "מי היה יושב ראש הכנסת הראשון?", "answers": ["יוסף שפרינצק", "נחום ניר", "קדיש לוז", "ישראל ישעיהו"], "correct": 0},
+  {"id": 243, "level": 15, "category": "food_sport", "question": "מי נחשב לאלוף העולם הרשמי הראשון בשחמט?", "answers": ["וילהלם שטייניץ", "עמנואל לסקר", "חוסה ראול קפבלנקה", "פול מורפי"], "correct": 0},
+  {"id": 244, "level": 15, "category": "entertainment", "question": "איזה סרט זכה באוסקר לסרט הטוב ביותר בטקס הראשון, ב-1929?", "answers": ["כנפיים", "זמר הג'אז", "מטרופוליס", "המצעד הגדול"], "correct": 0},
+  {"id": 245, "level": 15, "category": "entertainment", "question": "מי ביים את \"סיפור טוקיו\"?", "answers": ["יסוג'ירו אוזו", "אקירה קורוסאווה", "קנג'י מיזוגוצ'י", "מיקיו נרוסה"], "correct": 0},
+  {"id": 246, "level": 15, "category": "history", "question": "באיזו שנה נערך קרב לפנטו?", "answers": ["1571", "1529", "1588", "1683"], "correct": 0},
+  {"id": 247, "level": 15, "category": "countries", "question": "מהי בירת איי קומורו?", "answers": ["מורוני", "ויקטוריה", "פור לואי", "אנטננריבו"], "correct": 0},
+  {"id": 248, "level": 15, "category": "science", "question": "מהו הירח הגדול ביותר של נפטון?", "answers": ["טריטון", "נראיד", "פרוטאוס", "אוברון"], "correct": 0},
+  {"id": 249, "level": 15, "category": "literature_music", "question": "מי הלחין את האופרה \"פלאס ומליזנד\"?", "answers": ["קלוד דביסי", "מוריס ראוול", "ז'ול מאסנה", "גבריאל פורה"], "correct": 0}
 ];
 </script>
   <script>
@@ -1223,7 +1351,7 @@ function renderQuestion() {
   markSeen(q.id);
   Object.assign(state, { selected: null, removed: [], locked: false });
   $("help").replaceChildren();
-  $("help").classList.remove("won-amount");
+  $("amount").textContent = "";
   $("votes").replaceChildren();
   // The studio lights and the music change after each guaranteed sum.
   const mood = 1 + SAFE_LEVELS.filter(l => l <= state.level).length;
@@ -1306,11 +1434,7 @@ function select(i) {
     buttons[q.correct].classList.remove("wrong", "selected");
     buttons[q.correct].classList.add("correct");
     $("confirm").textContent = right ? "תשובה נכונה!" : `טעות. התשובה הנכונה: ${q.answers[q.correct]}`;
-    if (right) {
-      $("votes").replaceChildren();
-      $("help").textContent = money(PRIZES[state.level]);
-      $("help").classList.add("won-amount");
-    }
+    if (right) $("amount").textContent = money(PRIZES[state.level]);
     Sound.play(!right ? "wrong" : SAFE_LEVELS.includes(state.level + 1) ? "milestone" : "right");
     setTimeout(() => {
       if (state !== game) return;
