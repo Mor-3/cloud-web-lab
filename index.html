@@ -29,7 +29,7 @@ body {
 h1, h2, p { margin: 0; }
 h1 { font-size: 2.6rem; color: var(--gold); line-height: 1.2; }
 
-button, select {
+button, select, input {
   font: inherit;
   color: var(--text);
   background: var(--panel);
@@ -53,8 +53,19 @@ button:disabled { cursor: default; opacity: .45; }
   gap: 1rem;
   text-align: center;
 }
-.screen select, .screen .primary { width: min(100%, 280px); }
+.screen select, .screen input, .screen .primary { width: min(100%, 280px); }
 .error { color: #ffb3ae; }
+.name { display: grid; gap: .3rem; justify-items: center; }
+.note { font-size: .9rem; color: var(--line); max-width: 30rem; }
+#save-form { display: grid; gap: .6rem; justify-items: center; }
+.top10 { width: min(100%, 520px); }
+.top10 table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
+.top10 caption { color: var(--gold); font-size: 1.3rem; font-weight: 700; padding: .4rem; }
+.top10 th, .top10 td { padding: .35rem .6rem; text-align: start; }
+.top10 th { color: var(--line); font-size: .9rem; }
+.top10 td { font-variant-numeric: tabular-nums; }
+.top10 td:nth-child(2) { overflow-wrap: anywhere; }
+.top10 tr.mine { background: var(--gold); color: #1a1400; font-weight: 700; }
 .prize { font-size: 2.6rem; font-weight: 700; color: var(--gold); }
 
 #game { display: grid; grid-template-columns: 1fr 220px; gap: 1rem; align-items: start; }
@@ -160,8 +171,11 @@ button:disabled { cursor: default; opacity: .45; }
         <label>נושא ראשי <select id="main-subject"></select></label>
         <label>נושא משני <select id="second-subject"></select></label>
       </div>
+      <label class="name">שם השחקן <input id="player-name" maxlength="20" autocomplete="nickname"></label>
+      <p class="note">השם והזכייה יוצגו לכולם בטבלה. מומלץ לבחור כינוי. אפשר גם להוסיף שם בסוף המשחק.</p>
       <button id="play" class="primary">התחילו לשחק</button>
       <p id="setup-error" class="error" role="alert" hidden></p>
+      <div class="top10" aria-live="polite" hidden></div>
     </section>
 
     <section id="game" hidden>
@@ -192,7 +206,13 @@ button:disabled { cursor: default; opacity: .45; }
       <h2 id="end-title" tabindex="-1"></h2>
       <p id="end-prize" class="prize"></p>
       <p id="end-detail"></p>
+      <form id="save-form" hidden>
+        <label class="name">שם לטבלה <input id="save-name" maxlength="20" autocomplete="nickname"></label>
+        <button id="save">שמירת התוצאה</button>
+      </form>
+      <p id="save-status" role="status"></p>
       <button id="again" class="primary">משחק חדש</button>
+      <div class="top10" aria-live="polite" hidden></div>
     </section>
   </main>
   <script>
@@ -406,6 +426,105 @@ function chooseQuestions() {
   });
 }
 
+// Shared top 10: a script attached to a Google Sheet. Leave empty to switch the table off.
+const SCORES_URL = "https://script.google.com/macros/s/AKfycbxyUZ_L1IAv7Rwb32YLFehjr1MnjcXDI54daN6vW5BG-bbDgiFEzffMT2zdCFvCLBF5/exec";
+const NAME_KEY = "millionaire-name";
+// The same rule as in the sheet's script.
+const NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'"_-]{0,19}$/u;
+const cleanName = text => text.normalize("NFC").trim().replace(/\s+/g, " ");
+
+async function callScores(options) {
+  const response = await fetch(SCORES_URL, { ...options, signal: AbortSignal.timeout(20000) });
+  const reply = await response.json();
+  if (!reply.ok) throw new Error(reply.error);
+  return reply.top;
+}
+
+function renderTop(top, message) {
+  for (const box of document.querySelectorAll(".top10")) {
+    box.hidden = false;
+    if (!top) {
+      box.textContent = message;
+      continue;
+    }
+    const table = document.createElement("table");
+    table.createCaption().textContent = "עשרת הגדולים";
+    const head = table.createTHead().insertRow();
+    for (const title of ["מקום", "שם", "זכייה", "תאריך"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = title;
+      head.append(th);
+    }
+    const body = table.createTBody();
+    top.forEach((s, i) => {
+      const row = body.insertRow();
+      row.classList.toggle("mine", s.mine);
+      const name = document.createElement("bdi");
+      name.textContent = s.name;
+      row.insertCell().textContent = i + 1;
+      row.insertCell().append(name);
+      row.insertCell().textContent = money(s.prize);
+      row.insertCell().textContent = new Date(s.time).toLocaleDateString("he-IL");
+    });
+    if (!top.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = 4;
+      cell.textContent = "עדיין אין תוצאות. היו הראשונים!";
+    }
+    box.replaceChildren(table);
+  }
+}
+
+async function loadTop() {
+  if (!SCORES_URL) return;
+  renderTop(null, "טוען את הטבלה...");
+  try {
+    renderTop(await callScores());
+  } catch {
+    renderTop(null, "הטבלה לא זמינה כרגע.");
+  }
+}
+
+// Offer to save the finished game; with a valid name it is saved straight away.
+function offerSave(prize) {
+  state.prize = prize;
+  $("save-form").hidden = true;
+  $("save-status").textContent = "";
+  if (!SCORES_URL || !prize) return;
+  $("save-name").value = state.name;
+  if (state.name) return saveScore();
+  $("save-form").hidden = false;
+}
+
+async function saveScore() {
+  const game = state;
+  const name = cleanName($("save-name").value);
+  if (!NAME_PATTERN.test(name)) {
+    $("save-form").hidden = false;
+    $("save-status").textContent = "כתבו שם של עד 20 תווים, באותיות ובמספרים.";
+    return;
+  }
+  rememberName(name);
+  $("save-form").hidden = true;
+  $("save-status").textContent = "שומר את התוצאה...";
+  try {
+    const top = await callScores({ method: "POST", body: JSON.stringify({ name, prize: game.prize, id: game.id }) });
+    renderTop(top);
+    if (state !== game) return;
+    $("save-status").textContent = top.some(s => s.mine) ? "נכנסתם לעשרת הגדולים!" : "התוצאה נשמרה, אבל לא נכנסה לעשרת הגדולים.";
+  } catch {
+    if (state !== game) return;
+    $("save-form").hidden = false;
+    $("save-status").textContent = "התוצאה לא נשמרה. אפשר לנסות שוב.";
+  }
+}
+
+function rememberName(name) {
+  $("player-name").value = name;
+  try { localStorage.setItem(NAME_KEY, name); } catch { /* storage unavailable */ }
+}
+
 function findProblem(questions) {
   if (!Array.isArray(questions)) return "קובץ השאלות לא נטען.";
   const bad = questions.find(q => !q.question || !Array.isArray(q.answers) ||
@@ -437,8 +556,19 @@ function show(id) {
 }
 
 function newGame() {
+  const name = cleanName($("player-name").value);
+  const badName = name !== "" && !NAME_PATTERN.test(name);
+  $("setup-error").hidden = !badName;
+  if (badName) {
+    $("setup-error").textContent = "השם יכול לכלול אותיות, מספרים ורווחים, עד 20 תווים.";
+    $("player-name").focus();
+    return;
+  }
+  rememberName(name);
   stopClock();
   state = {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
+    name,
     level: 0,
     mainSubject: $("main-subject").value,
     secondSubject: $("second-subject").value,
@@ -608,6 +738,7 @@ function finish(result) {
     : `${q.question} התשובה הנכונה: ${q.answers[q.correct]}`;
   show("end");
   $("end-title").focus();
+  offerSave(prize);
   if (result === "won") tone([523, 659, 784, 1047, 784, 1047], 0.2);
 }
 
@@ -678,8 +809,12 @@ function init() {
     $("setup-error").hidden = false;
     $("play").disabled = true;
   }
+  try { $("player-name").value = localStorage.getItem(NAME_KEY) || ""; } catch { /* storage unavailable */ }
+  for (const e of document.querySelectorAll("#start .name, #start .note")) e.hidden = !SCORES_URL;
+  $("save-form").addEventListener("submit", e => { e.preventDefault(); saveScore(); });
+  loadTop();
   $("play").addEventListener("click", newGame);
-  $("again").addEventListener("click", () => show("start"));
+  $("again").addEventListener("click", () => { show("start"); loadTop(); });
   // The intro video is optional: the page works without that section.
   $("skip")?.addEventListener("click", startQuestions);
   $("intro-video")?.addEventListener("ended", startQuestions);
