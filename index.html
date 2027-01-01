@@ -1750,13 +1750,14 @@ const Rooms = (() => {
     check.then(() => c.getToken(mine, true)).catch(() => {});
   }
 
-  // Loads the library and signs in without an account. Each tab is its own player.
+  // Loads the library and signs in without an account. All tabs of one browser are the same
+  // player, so opening the link again leads back to the same seat.
   async function start() {
     const checking = !!startCheck();
     const [app, auth, db, appCheck] = await Promise.all(["app", "auth", "database", ...(checking ? ["app-check"] : [])].map(load));
     const project = app.initializeApp(CONFIG, "room" + window.name);
     if (checking) useCheck(project, appCheck);
-    const users = auth.initializeAuth(project, { persistence: auth.browserSessionPersistence });
+    const users = auth.initializeAuth(project, { persistence: [auth.browserLocalPersistence, auth.browserSessionPersistence] });
     await users.authStateReady();
     uid = (users.currentUser || (await auth.signInAnonymously(users)).user).uid;
     const base = db.getDatabase(project);
@@ -1838,6 +1839,13 @@ const Rooms = (() => {
     const found = await look("version");
     if (!found) throw new Error("missing");
     if (found !== version) throw new Error("version");
+    // Only a room's players may read it, so this finds a seat this browser already has.
+    const room = await get(code).catch(() => null);
+    const mine = Object.keys(room?.players || {}).find(s => room.players[s].uid === uid);
+    if (mine !== undefined) {
+      await limit(write(code, { [`players/${mine}`]: { ...player, uid }, [`away/${mine}`]: null }));
+      return { code, seat: Number(mine) };
+    }
     if (await look("started")) throw new Error("started");
     for (let seat = 0; seat < size; seat++) {
       try {
@@ -2545,6 +2553,10 @@ const Group = (() => {
   let activeAt = 0;
   let stops = [];
 
+  // One player can have the game open in several tabs. The last one to enter a room keeps it.
+  const tabs = window.BroadcastChannel && new BroadcastChannel("millionaire-room:" + window.name);
+  if (tabs) tabs.onmessage = e => { if (code && e.data === code) disconnect("המשחק נפתח בלשונית אחרת."); };
+
   const seats = () => room.game.seats;
   const nameOf = s => {
     const name = cleanName(String(room.players?.[s]?.name ?? ""));
@@ -2666,6 +2678,7 @@ const Group = (() => {
     document.body.dataset.seat = seat;
     remember(Rooms.session());
     setLink(code);
+    tabs?.postMessage(code);
     activeAt = Date.now();
     const timer = setInterval(() => { removeAbsent(); checkIdle(); }, 1000);
     stops = [Rooms.presence(code, seat), Rooms.watch(code, changed), () => clearInterval(timer)];
@@ -2737,7 +2750,9 @@ const Group = (() => {
 
   // A player who lost the connection has 30 seconds to come back.
   function removeAbsent() {
-    if (!room || room.away?.[seat]) return;
+    if (!room) return;
+    // Still here: the mark was left by an earlier tab or connection of this player.
+    if (room.away?.[seat]) return Rooms.update(code, { [`away/${seat}`]: null });
     for (const [s, since] of Object.entries(room.away || {})) {
       if (Rooms.now() - since < AWAY_LIMIT) continue;
       if (!room.game) Rooms.update(code, { [`players/${s}`]: null, [`away/${s}`]: null });
