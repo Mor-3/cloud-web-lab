@@ -770,6 +770,157 @@ button:active:enabled, .share:active { filter: brightness(.82); }
   .share-box .share { min-height: 44px; }
   .share-box #share-status { min-height: 1.5em; }
 }
+
+/* Group game: 2 to 4 players. */
+.entry .modes { display: grid; gap: .7rem; }
+.entry .modes.two { grid-template-columns: 1fr 1fr; }
+.screen .entry .modes button { width: 100%; min-height: 60px; padding-inline: .5rem; font-size: 1.35rem; font-weight: 800; border-radius: 16px; }
+.screen .entry .modes.two button { font-size: clamp(1.05rem, 4.6vw, 1.3rem); }
+#group { display: flex; align-items: center; justify-content: center; gap: .3rem; }
+#group .icon { width: 26px; }
+.invited { padding: .5rem .8rem; border: 1px solid var(--gold); border-radius: 12px; color: var(--gold); font-weight: 700; }
+
+.party { display: grid; gap: .8rem; justify-items: center; width: min(100%, 560px); }
+.party h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; line-height: 1.15; outline: none; overflow-wrap: anywhere; }
+.party .note { max-width: none; font-size: .95rem; }
+.party-status { min-height: 1.5em; font-weight: 600; }
+.party-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: min(100%, 460px); color: var(--muted); font-size: .88rem; text-align: start; }
+.party-foot bdi { color: var(--text); font-weight: 700; letter-spacing: .08em; }
+.seats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; width: 100%; }
+.seats li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .6rem; height: 64px; padding: 0 .8rem; text-align: start; border: 1px dashed var(--hair); border-radius: 14px; color: var(--muted); }
+.seats li.taken { border: 1px solid var(--line); background: rgb(18 26 56 / .85); color: var(--text); }
+.seats b { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; background: rgb(150 176 235 / .16); line-height: 30px; text-align: center; }
+.seats .taken b { background: var(--gold); color: #1b1202; }
+.seats bdi, .players bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.seats bdi { font-weight: 700; line-height: 1.3; }
+.seats li:not(.taken) bdi { grid-row: 1 / 3; font-weight: 500; }
+.seats span { color: var(--muted); font-size: .82rem; line-height: 1.2; }
+
+.standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.standings th, .standings td { padding: .45rem .5rem; text-align: start; }
+.standings th { color: var(--muted); font-size: .85rem; font-weight: 500; }
+.standings td { border-top: 1px solid rgb(150 176 235 / .13); }
+.standings td:nth-child(2) { max-width: 9rem; font-weight: 700; overflow-wrap: anywhere; }
+.standings td:nth-child(3) { color: var(--gold); font-weight: 800; }
+.standings .mine td { background: rgb(255 211 122 / .14); }
+
+/* The strip during play: one fixed cell for each player. */
+.players { display: none; }
+body.group .players { display: grid; grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr)); gap: .4rem; list-style: none; margin-block: 0; padding: 0; }
+.players li { position: relative; height: 32px; padding: 0 .6rem; display: flex; align-items: center; gap: .4rem; background: var(--glass); border: 1px solid var(--hair); border-radius: 10px; font-size: .95rem; line-height: 1.15; }
+.players li.me { border-color: #c9d8ff; }
+.players bdi { flex: 1; min-width: 0; font-weight: 600; }
+.players span { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+.players i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
+.players em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.players .answered i { background: var(--gold); border-color: var(--gold); }
+.players .right { background: var(--green); }
+.players .right i { background: #fff; border-color: #fff; }
+.players .lost, .players .timeout { background: var(--red); }
+.players .out { opacity: .5; }
+.players .away { border-style: dashed; border-color: var(--orange); }
+.players .away i { border-color: var(--orange); animation: flash .6s infinite alternate; }
+.players .out bdi { text-decoration: line-through; }
+.players .right span, .players .lost span, .players .timeout span { color: #fff; }
+body.watching .clock { visibility: hidden; }
+
+@media (min-width: 861px) and (max-height: 680px) {
+  .screen .entry .modes button { min-height: 54px; }
+  .players li { height: 28px; }
+}
+@media (max-width: 560px) {
+  .players li { height: 38px; padding: 0 .4rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .3rem; align-content: center; font-size: .82rem; }
+  .players i { width: 8px; height: 8px; }
+  .players span { grid-column: 1 / 3; }
+}
+@media (min-width: 561px) and (max-width: 860px) and (max-height: 560px), (max-height: 439px) {
+  .players li { height: 22px; border-radius: 7px; font-size: .82rem; }
+  body.group .steps { display: none; }
+  .party { padding: .6rem 1rem; gap: .4rem; }
+  .party .note { display: none; }
+  .seats { grid-template-columns: repeat(4, 1fr); }
+  .seats li { height: 48px; padding: 0 .5rem; }
+  .standings th, .standings td { padding-block: .15rem; }
+  .party .actions > * { min-height: 44px; }
+}
+
+/* Messages and help panels must never push the question. */
+.confirm { line-height: 1.3; }
+@media (max-width: 560px) {
+  .help:not(:empty) + #votes:not(:empty), .help:has(+ #votes:not(:empty)) { padding: .3rem .6rem; font-size: 1rem; }
+  .screen-area { flex-wrap: nowrap; gap: .5rem; }
+  .screen-area:has(.help:not(:empty)):has(#votes:not(:empty)) .bars { gap: .3rem; }
+  .screen-area:has(.help:not(:empty)):has(#votes:not(:empty)) .bar { width: 2.1rem; font-size: .8rem; }
+  .screen-area:has(.help:not(:empty)):has(#votes:not(:empty)) .icon { width: 24px; }
+}
+@media (max-height: 560px) {
+  .party { padding-block: .8rem; gap: .5rem; }
+  .standings th, .standings td { padding-block: .25rem; }
+}
+@media (max-width: 560px) and (max-height: 760px) {
+  #results .party { gap: .6rem; padding: .8rem; }
+  #results h2 { font-size: 1.5rem; }
+}
+@media (max-height: 440px) {
+  #room, #results { padding-block: .4rem; }
+  #room h2, #results h2 { font-size: 1.3rem; }
+  #results .party-foot span { display: none; }
+  #results .party-foot { justify-content: center; }
+  .screen .entry .modes button { min-height: 48px; }
+}
+@media (max-height: 345px) {
+  body.group .progress { display: none; }
+  .players li { height: 20px; }
+}
+@media (max-height: 440px) {
+  #results .party { grid-template-columns: 1fr auto; }
+  #results .party > :not(.party-status, .party-foot) { grid-column: 1 / 3; }
+  #results .party-foot { width: auto; }
+}
+@media (max-height: 345px) {
+  /* The help panels lie over this area and no longer stretch it. */
+  .screen-area { contain: size; }
+}
+
+/* Each player has a colour: it lights their own window and marks their name everywhere.
+   Only colours are set here, so sizes and positions stay the same. */
+body[data-seat="0"], .seat-0 { --accent: #8fb4ff; --seat-key: #2f5bea; --seat-rim: #2aa3e0; }
+body[data-seat="1"], .seat-1 { --accent: #ff9dcb; --seat-key: #b32573; --seat-rim: #e0559c; }
+body[data-seat="2"], .seat-2 { --accent: #62e3d4; --seat-key: #0b8079; --seat-rim: #2cc7b4; }
+body[data-seat="3"], .seat-3 { --accent: #c9a4ff; --seat-key: #6a2fd0; --seat-rim: #9a5cf0; }
+body[data-seat]:not([data-mood="won"]) { --key: var(--seat-key); --rim: var(--seat-rim); }
+body[data-seat][data-mood="2"] { --key: color-mix(in srgb, var(--seat-key) 82%, #fff); }
+body[data-seat][data-mood="3"] { --key: color-mix(in srgb, var(--seat-key) 82%, #fff); --rim: #d98a2b; }
+:where(body[data-seat]) .hex { background: linear-gradient(90deg, var(--accent), var(--seat-key) 30% 70%, var(--accent)); }
+body[data-seat] :is(.question-row::before, .answers::before, .answers::after) { background: var(--seat-key); }
+body[data-seat] :is(.lifelines button:not([data-used="1"]), .party) { border-color: var(--accent); }
+body[data-seat] .answer:not(.selected, .correct, .wrong) b { color: var(--accent); }
+.seats .taken b { background: var(--accent); }
+.seats .taken bdi, .standings bdi, .players bdi { color: var(--accent); }
+.players li { box-shadow: inset 0 -3px var(--accent); }
+.players li.me { border-color: var(--accent); background: color-mix(in srgb, var(--seat-key) 45%, #0b1029); }
+.players .right, .players li.me.right { background: var(--green); }
+.players .lost, .players .timeout, .players li.me:is(.lost, .timeout) { background: var(--red); }
+.players :is(.right, .lost, .timeout) bdi { color: #fff; }
+/* English names line up with Hebrew ones. */
+.seats bdi, .players bdi { text-align: right; }
+
+/* Opening a room, or joining one with a code. */
+.join { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .6rem; padding-top: .8rem; border-top: 1px solid var(--hair); }
+.join label { grid-column: 1 / 3; font-weight: 600; }
+.join input { width: 100%; min-height: 50px; text-align: center; font-size: 1.35rem; font-weight: 700; letter-spacing: .18em; }
+.join input::placeholder { color: var(--muted); opacity: .45; }
+.share-box #join-status { min-height: 3em; line-height: 1.5; text-align: center; font-size: .95rem; color: #ffd0c9; }
+.party-foot .code { display: flex; align-items: center; gap: .5rem; }
+#code-label { min-width: 4.2em; }
+.party-foot .code bdi { color: #fff; font-size: 1.35rem; font-weight: 800; letter-spacing: .1em; user-select: all; }
+#copy-code { width: 44px; padding: 0; display: grid; place-items: center; }
+#copy-code .icon { width: 22px; }
+@media (max-width: 350px) {
+  .party-foot, .party-foot .code { gap: .3rem; }
+  #code-label { font-size: .75rem; }
+  .party-foot .code bdi { font-size: 1.1rem; letter-spacing: .03em; }
+}
 </style>
 </head>
 <body>
@@ -795,6 +946,7 @@ button:active:enabled, .share:active { filter: brightness(.82); }
     <symbol id="i-israel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.800l8 13.800H4zM12 21.200L4 7.400h16z"/></symbol>
     <symbol id="i-literature_music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.700-4.800-2.300-8.500-2.300v13.600c3.700 0 6.500.6 8.500 2.200 2-1.600 4.800-2.200 8.500-2.200V4.700C16.800 4.700 14 5.300 12 7zM12 7v13.500"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 9L12 3.500 20.500 9zM3.500 20.500h17M6 9v8.500M10 9v8.500M14 9v8.500M18 9v8.500M4.800 17.500h14.400"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4.300 2.500-6.500 6.500-6.500S15 15.700 15 20M15.500 4.800a3.400 3.400 0 010 6.400M18 14.200c2.600.8 4 2.700 4 5.800"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.700"/><circle cx="17.500" cy="5.700" r="2.700"/><circle cx="17.500" cy="18.300" r="2.700"/><path d="M8.400 10.700l6.700-3.700M8.400 13.300l6.700 3.700"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.500" y="8.500" width="11.500" height="12" rx="2"/><path d="M15.500 8.500v-3a2 2 0 00-2-2H6a2 2 0 00-2 2v8.500a2 2 0 002 2h2.500"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -813,7 +965,11 @@ button:active:enabled, .share:active { filter: brightness(.82); }
           <p class="note">השם והזכייה יוצגו לכולם בטבלה. מומלץ לבחור כינוי.</p>
           <p class="sub" id="friend-label">שני נושאים לחבר הטלפוני, החזק ראשון</p>
           <div id="subjects" class="subjects" role="group" aria-labelledby="friend-label"></div>
-          <button id="play" class="primary">התחילו לשחק</button>
+          <p id="invited" class="invited" hidden>הוזמנתם למשחק קבוצתי! כתבו שם והצטרפו.</p>
+          <div class="modes">
+            <button id="play" class="primary">התחילו לשחק</button>
+            <button id="group" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span>משחק קבוצתי</span></button>
+          </div>
           <p id="setup-error" class="error" role="alert" hidden></p>
         </div>
         <div class="top10 card" aria-live="polite" hidden></div>
@@ -833,6 +989,7 @@ button:active:enabled, .share:active { filter: brightness(.82); }
           <div id="clock" class="clock" role="timer"><i></i><span></span></div>
           <button id="sound" aria-label="צליל" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
         </div>
+        <ul id="players" class="players" aria-label="השחקנים"></ul>
         <div id="steps" class="steps" aria-hidden="true"></div>
         <div class="screen-area">
           <div id="amount" class="amount" aria-live="polite"></div>
@@ -844,6 +1001,36 @@ button:active:enabled, .share:active { filter: brightness(.82); }
         <div class="question-row"><h2 id="question" class="hex question" tabindex="-1"></h2></div>
         <div id="answers" class="answers"></div>
         <div id="confirm" class="confirm" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="room" class="screen" hidden>
+      <div class="party card">
+        <h2 id="room-title" tabindex="-1">משחק קבוצתי</h2>
+        <p class="note">אותן שאלות לכולם, 30 שניות לשאלה. הזכייה הגבוהה מנצחת.</p>
+        <ol id="seats" class="seats" aria-label="השחקנים בחדר"></ol>
+        <p id="room-status" class="party-status" role="status"></p>
+        <div class="actions">
+          <button id="begin" class="primary">התחלת המשחק</button>
+          <button id="invite" type="button" class="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>הזמנה</button>
+        </div>
+        <div class="party-foot"><div class="code"><span id="code-label">קוד החדר</span><bdi id="room-code" dir="ltr"></bdi><button id="copy-code" type="button" aria-label="העתקת קוד החדר" title="העתקת קוד החדר"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div><button type="button" class="leave-room">יציאה</button></div>
+      </div>
+    </section>
+
+    <section id="results" class="screen" hidden>
+      <div class="party card">
+        <h2 id="results-title" tabindex="-1"></h2>
+        <table class="standings">
+          <thead><tr><th scope="col">מקום</th><th scope="col">שם</th><th scope="col">זכייה</th><th scope="col">נכונות</th><th scope="col">זמן</th></tr></thead>
+          <tbody id="results-body"></tbody>
+        </table>
+        <p id="results-status" class="party-status" role="status"></p>
+        <div class="actions">
+          <button id="rematch" class="primary">משחק נוסף</button>
+          <button id="results-share" type="button" class="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>שיתוף</button>
+        </div>
+        <div class="party-foot"><span>זכייה שווה? קובעות התשובות הנכונות, ואז הזמן.</span><button type="button" class="leave-room">יציאה</button></div>
       </div>
     </section>
 
@@ -872,6 +1059,20 @@ button:active:enabled, .share:active { filter: brightness(.82); }
       </div>
     </section>
   </main>
+
+  <dialog id="party-box" class="share-box" aria-labelledby="party-title">
+    <div class="share-head">
+      <h2 id="party-title">משחק קבוצתי</h2>
+      <button id="party-close" type="button" aria-label="סגירה"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <button id="open-room" type="button" class="share primary"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>פתיחת חדר חדש</button>
+    <form id="join-form" class="join">
+      <label for="join-code">קיבלתם קוד? הצטרפו לחדר</label>
+      <input id="join-code" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" aria-describedby="join-status">
+      <button id="join-room" class="share">הצטרפות</button>
+    </form>
+    <p id="join-status" role="status"></p>
+  </dialog>
 
   <dialog id="share-box" class="share-box" aria-labelledby="share-title">
     <div class="share-head">
@@ -1466,6 +1667,191 @@ const Sound = (() => {
   <script>
 "use strict";
 
+// The connection between players in a group game, through Firebase Realtime Database.
+// Nothing is loaded from Google and no connection is opened until a player enters a room.
+// The settings below are public by design: the database's access rules are the protection.
+//
+// A room, at rooms/<code>:
+//   version, created
+//   started               true while a game is on, readable by someone who has the link
+//   players/<seat>        { uid, name, seen }     seen is JSON text
+//   away/<seat>           time the player's connection was lost
+//   game                  JSON text: { seats, questions: [{ id, order }] }
+//   answers/<round>/<seat> { result, ms }
+//   gone/<seat>           true: left the game for good
+const Rooms = (() => {
+  const CONFIG = {
+    apiKey: "AIzaSyAWO-VxSB5CZsELdqnFebVnxpOH7sBfm78",
+    authDomain: "derech-lamillion.firebaseapp.com",
+    databaseURL: "https://derech-lamillion-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "derech-lamillion",
+    appId: "1:108051180383:web:89ee9e48c81dca2e94e4ea"
+  };
+  const LIBRARY = "https://www.gstatic.com/firebasejs/13.5.1/";
+  const WAIT = 15000;
+  const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), n => CODE_LETTERS[n % CODE_LETTERS.length]).join("");
+
+  // What this tab remembers if it is refreshed. Frames of one page count as separate players.
+  const SESSION = "millionaire-room:" + window.name;
+  function session(value) {
+    try {
+      if (value === undefined) return JSON.parse(sessionStorage.getItem(SESSION));
+      sessionStorage.setItem(SESSION, JSON.stringify(value));
+    } catch { /* storage unavailable: a refresh then loses the seat */ }
+    return null;
+  }
+
+  const limit = promise => Promise.race([promise, new Promise((_, no) => setTimeout(no, WAIT, new Error("offline")))]);
+  let uid = "";
+  let offset = 0;
+  let service = null;
+  let pending = Promise.resolve();
+
+  // Loads the library and signs in without an account. Each tab is its own player.
+  async function start() {
+    const [app, auth, db] = await Promise.all(["app", "auth", "database"].map(name => import(`${LIBRARY}firebase-${name}.js`)));
+    const project = app.initializeApp(CONFIG, "room" + window.name);
+    const users = auth.initializeAuth(project, { persistence: auth.browserSessionPersistence });
+    await users.authStateReady();
+    uid = (users.currentUser || (await auth.signInAnonymously(users)).user).uid;
+    const base = db.getDatabase(project);
+    db.onValue(db.ref(base, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+    return { ...db, base, at: path => db.ref(base, path) };
+  }
+
+  async function open() {
+    service ||= start();
+    try {
+      const s = await limit(service);
+      s.goOnline(s.base);
+      return s;
+    } catch (error) {
+      service = null;
+      throw error;
+    }
+  }
+
+  // Frees the connection: the free plan allows 100 at a time.
+  function close() {
+    const last = pending;
+    last.then(async () => {
+      const s = await service;
+      if (s && last === pending) s.goOffline(s.base);
+    }).catch(() => {});
+  }
+
+  function encode(s, changes) {
+    const out = {};
+    for (const [path, value] of Object.entries(changes)) {
+      if (path === "game") {
+        out.game = value && JSON.stringify(value);
+        out.started = value ? true : null;
+      } else if (path.startsWith("players/") && value) out[path] = { uid: value.uid, name: value.name, seen: JSON.stringify(value.seen || []) };
+      else if (path.startsWith("away/") && value) out[path] = s.serverTimestamp();
+      else out[path] = value;
+    }
+    return out;
+  }
+
+  // Seats and rounds can arrive as lists with gaps, so turn them back into plain trees.
+  const tree = value => Object.fromEntries(Object.entries(value || {}).filter(([, v]) => v !== null));
+  function decode(raw) {
+    const parse = (text, other) => { try { return JSON.parse(text); } catch { return other; } };
+    const players = tree(raw.players);
+    for (const [s, p] of Object.entries(players)) players[s] = { ...p, seen: parse(p.seen, []) };
+    const answers = tree(raw.answers);
+    for (const r of Object.keys(answers)) answers[r] = tree(answers[r]);
+    return { version: raw.version, players, answers, away: tree(raw.away), gone: tree(raw.gone), game: raw.game ? parse(raw.game, null) : null };
+  }
+
+  async function write(code, changes) {
+    const s = await open();
+    return s.update(s.at("rooms/" + code), encode(s, changes));
+  }
+
+  // A change the rules refuse is taken back by the library, and the page follows the room.
+  function update(code, changes) {
+    const done = write(code, changes).catch(() => {});
+    pending = Promise.all([pending, done]);
+    return done;
+  }
+
+  const remove = code => pending = Promise.all([pending, open().then(s => s.remove(s.at("rooms/" + code))).catch(() => {})]);
+
+  async function create(version, player) {
+    const s = await open();
+    const code = newCode();
+    await limit(s.update(s.at("rooms/" + code), { ...encode(s, { version, "players/0": { ...player, uid } }), created: s.serverTimestamp() }));
+    return { code, seat: 0 };
+  }
+
+  // Takes the first free seat. Throws "missing", "version", "started" or "full".
+  async function join(code, version, size, player) {
+    const s = await open();
+    const look = async name => (await limit(s.get(s.at(`rooms/${code}/${name}`)))).val();
+    if (!/^[A-Z2-9]{6}$/.test(code)) throw new Error("missing");
+    const found = await look("version");
+    if (!found) throw new Error("missing");
+    if (found !== version) throw new Error("version");
+    if (await look("started")) throw new Error("started");
+    for (let seat = 0; seat < size; seat++) {
+      try {
+        await limit(write(code, { [`players/${seat}`]: { ...player, uid }, [`away/${seat}`]: null }));
+        return { code, seat };
+      } catch (error) {
+        // The rules refuse a seat that is taken.
+        if (!/permission/i.test(error.code || error.message)) throw error;
+      }
+    }
+    // Seats are also refused once a game starts, which can happen while this page is joining.
+    throw new Error(await look("started") ? "started" : "full");
+  }
+
+  async function get(code) {
+    const s = await open();
+    const raw = (await limit(s.get(s.at("rooms/" + code)))).val();
+    return raw && decode(raw);
+  }
+
+  // Calls back with the whole room after every change. Losing the seat ends the right to read.
+  function watch(code, callback) {
+    let stop = null, over = false;
+    open().then(s => {
+      if (over) return;
+      stop = s.onValue(s.at("rooms/" + code), snap => callback(snap.exists() ? decode(snap.val()) : null), () => callback({ players: {} }));
+    }).catch(() => callback({ players: {} }));
+    return () => { over = true; stop?.(); };
+  }
+
+  // The server itself notes the time when this player's connection is lost. The order is never
+  // cancelled: if the page drops out for any reason, the others do not wait for it forever.
+  // After a proper goodbye the seat is free or marked already, so it then changes nothing.
+  function presence(code, seat) {
+    let stop = null, over = false;
+    open().then(s => {
+      if (over) return;
+      const mark = s.at(`rooms/${code}/away/${seat}`);
+      stop = s.onValue(s.at(".info/connected"), async snap => {
+        if (!snap.val()) return;
+        try {
+          await s.onDisconnect(mark).set(s.serverTimestamp());
+          if (!over) await s.set(mark, null);
+        } catch { /* no longer in the room */ }
+      });
+    }).catch(() => {});
+    return () => {
+      over = true;
+      stop?.();
+    };
+  }
+
+  return { available: true, get uid() { return uid; }, session, now: () => Date.now() + offset, get, create, join, update, remove, watch, presence, close };
+})();
+</script>
+  <script>
+"use strict";
+
 const PRIZES = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000,
   64000, 125000, 250000, 500000, 1000000];
 const SAFE_LEVELS = [5, 10];
@@ -1482,6 +1868,7 @@ const CATEGORIES = {
 const QUESTION_SECONDS = 30;
 const LIFELINE_SECONDS = 15;
 // From the original game's Help page: how often the friend is right.
+const LIFELINES = ["fifty", "phone", "audience"];
 const FRIEND_CHANCE = { main: 0.95, second: 0.8, other: 0.4 };
 const REVEAL_DELAY = 1500;
 const NEXT_DELAY = 1800;
@@ -1533,14 +1920,14 @@ function markSeen(id) {
 // One question per level: unseen ones first. Once a level is used up, choose from
 // the half shown longest ago, so repeats stay far apart but the mix still changes.
 // Prefer subjects used least in this game and not in the previous question.
-function chooseQuestions() {
+function chooseQuestions(seenIds = seen) {
   const used = {};
   let previous = null;
   return PRIZES.map((_, i) => {
     const pool = window.QUESTIONS.filter(q => q.level === i + 1);
-    const fresh = pool.filter(q => !seen.includes(q.id));
+    const fresh = pool.filter(q => !seenIds.includes(q.id));
     const options = fresh.length ? fresh
-      : pool.sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id)).slice(0, Math.ceil(pool.length / 2));
+      : pool.sort((a, b) => seenIds.indexOf(a.id) - seenIds.indexOf(b.id)).slice(0, Math.ceil(pool.length / 2));
     const cost = q => (used[q.category] || 0) + (q.category === previous ? 100 : 0);
     const lowest = Math.min(...options.map(cost));
     const chosen = pick(options.filter(q => cost(q) === lowest));
@@ -1691,16 +2078,24 @@ function show(id) {
   scrollTo(0, 0);
 }
 
-function newGame() {
+// The name on the start page, or null after showing what is wrong with it.
+function readName(required) {
   const name = cleanName($("player-name").value);
-  const badName = name !== "" && !NAME_PATTERN.test(name);
-  $("setup-error").hidden = !badName;
-  if (badName) {
-    $("setup-error").textContent = "השם יכול לכלול אותיות, מספרים ורווחים, עד 20 תווים.";
+  const problem = !name ? (required ? "כתבו שם כדי שהשחקנים האחרים יזהו אתכם." : "")
+    : NAME_PATTERN.test(name) ? "" : "השם יכול לכלול אותיות, מספרים ורווחים, עד 20 תווים.";
+  $("setup-error").textContent = problem;
+  $("setup-error").hidden = !problem;
+  if (problem) {
     $("player-name").focus();
-    return;
+    return null;
   }
   rememberName(name);
+  return name;
+}
+
+function newGame() {
+  const name = readName(false);
+  if (name === null) return;
   Sound.wake();
   stopClock();
   state = {
@@ -1717,7 +2112,7 @@ function newGame() {
     removed: [],
     locked: false
   };
-  for (const id of ["fifty", "phone", "audience"]) $(id).dataset.used = "";
+  for (const id of LIFELINES) $(id).dataset.used = "";
   playIntro();
 }
 
@@ -1750,14 +2145,17 @@ function setTime(seconds) {
 
 function startClock() {
   stopClock();
+  state.deadline = Date.now() + state.time * 1000;
   clock = setInterval(() => {
-    setTime(state.time - 1);
+    // In a group game the others are waiting, so a page that was asleep catches up.
+    setTime(state.group ? Math.max(0, Math.round((state.deadline - Date.now()) / 1000)) : state.time - 1);
     if (state.time > 0 && state.time <= 5) Sound.play("tick");
     if (state.time <= 0) timeOut();
   }, 1000);
 }
 
 function timeOut() {
+  if (state.group) return Group.report("timeout");
   const game = state;
   stopClock();
   state.locked = true;
@@ -1828,7 +2226,7 @@ function renderQuestion() {
 }
 
 function updateControls() {
-  for (const id of ["fifty", "phone", "audience"]) $(id).disabled = state.locked || !!$(id).dataset.used;
+  for (const id of LIFELINES) $(id).disabled = state.locked || !!$(id).dataset.used;
   $("walk").disabled = state.locked;
   [...$("answers").children].forEach((b, i) => {
     b.disabled = state.locked || state.removed.includes(i);
@@ -1853,6 +2251,7 @@ function ask(text, label, action) {
 
 function select(i) {
   if (state.locked || state.removed.includes(i)) return;
+  if (state.group) return Group.choose(i);
   const game = state;
   stopClock();
   state.selected = i;
@@ -1884,17 +2283,17 @@ function select(i) {
   }, REVEAL_DELAY);
 }
 
+// Walking away keeps the last prize; any other early end gives the guaranteed sum.
+function prizeFor(result, answered) {
+  const kept = result === "won" || result === "walked" ? answered : SAFE_LEVELS.filter(l => l <= answered).pop();
+  return kept ? PRIZES[kept - 1] : 0;
+}
+
 function finish(result) {
   stopClock();
   Sound.music(0);
   const answered = state.level;
-  const safe = SAFE_LEVELS.filter(l => l <= answered).pop() || 0;
-  const prize = {
-    won: PRIZES.at(-1),
-    walked: answered ? PRIZES[answered - 1] : 0,
-    lost: safe ? PRIZES[safe - 1] : 0,
-    timeout: safe ? PRIZES[safe - 1] : 0
-  }[result];
+  const prize = prizeFor(result, result === "won" ? PRIZES.length : answered);
   const q = state.questions[state.level];
   $("end-title").textContent = { won: "מיליונר!", walked: "פרשתם בזמן", lost: "המשחק נגמר", timeout: "נגמר הזמן" }[result];
   $("end-prize").textContent = money(prize);
@@ -1924,9 +2323,10 @@ function finish(result) {
 }
 
 // The share popup. On a PC it copies the message, so an open WhatsApp Web tab stays connected.
-function openShare() {
-  $("share-text").value = state.message;
-  $("share-chat").href = "https://wa.me/?text=" + encodeURIComponent(state.message);
+function openShare(message, title = "שיתוף התוצאה") {
+  $("share-title").textContent = title;
+  $("share-text").value = message;
+  $("share-chat").href = "https://wa.me/?text=" + encodeURIComponent(message);
   $("share-more").hidden = !navigator.share;
   $("share-status").textContent = "";
   $("share-box").showModal();
@@ -1934,7 +2334,7 @@ function openShare() {
 
 async function copyMessage() {
   try {
-    await navigator.clipboard.writeText(state.message);
+    await navigator.clipboard.writeText($("share-text").value);
     $("share-status").textContent = "ההודעה הועתקה. הדביקו אותה בצ'אט הפתוח שלכם.";
   } catch {
     $("share-text").focus();
@@ -1946,7 +2346,7 @@ async function copyMessage() {
 // The device's own share window. Closing it is not an error.
 async function shareElsewhere() {
   try {
-    await navigator.share({ text: state.message });
+    await navigator.share({ text: $("share-text").value });
   } catch (error) {
     if (error.name !== "AbortError") $("share-status").textContent = "השיתוף לא נפתח. אפשר להעתיק את ההודעה.";
   }
@@ -1973,6 +2373,7 @@ function useLifeline(id, run) {
   run(state.questions[state.level]);
   updateControls();
   Sound.play(id);
+  if (state.group) Group.keep();
 }
 
 const remaining = () => [0, 1, 2, 3].filter(i => !state.removed.includes(i));
@@ -2044,7 +2445,7 @@ function init() {
   loadTop();
   $("play").addEventListener("click", newGame);
   $("again").addEventListener("click", () => { show("start"); loadTop(); });
-  $("share").addEventListener("click", openShare);
+  $("share").addEventListener("click", () => openShare(state.message));
   $("share-copy").addEventListener("click", copyMessage);
   $("share-more").addEventListener("click", shareElsewhere);
   $("share-close").addEventListener("click", () => $("share-box").close());
@@ -2058,7 +2459,7 @@ function init() {
   }
   $("walk").addEventListener("click", () => {
     if (state.locked) return;
-    ask(`לפרוש עם ${money(state.level ? PRIZES[state.level - 1] : 0)}?`, "פורשים", () => finish("walked"));
+    ask(`לפרוש עם ${money(state.level ? PRIZES[state.level - 1] : 0)}?`, "פורשים", () => state.group ? Group.report("walked") : finish("walked"));
   });
   const showSound = () => {
     $("sound").setAttribute("aria-pressed", Sound.on);
@@ -2074,6 +2475,500 @@ function init() {
 }
 
 init();
+</script>
+  <script>
+"use strict";
+
+// The group game: 2 to 4 players answer the same questions at the same time.
+// Nobody is in charge of the rounds. Every player's page works out the same state from the
+// room's list of answers, and moves on when everyone still playing has answered.
+const Group = (() => {
+  const SIZE = 4;
+  const AWAY_LIMIT = 30000;
+  const VERSION = `1-${window.QUESTIONS?.length}`;
+  const linkCode = () => new URLSearchParams(location.search).get("room")?.toUpperCase().replace(/[^A-Z0-9]/g, "") || "";
+
+  let room = null;
+  let code = "";
+  let seat = null;
+  let view = "";        // "", "lobby", "countdown", "play" or "results"
+  let revealing = false;
+  let busy = false;
+  let shownAt = 0;
+  let stops = [];
+
+  const seats = () => room.game.seats;
+  const nameOf = s => {
+    const name = cleanName(String(room.players?.[s]?.name ?? ""));
+    return NAME_PATTERN.test(name) ? name : "שחקן";
+  };
+  const el = (tag, className, text) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  // How far a player has come. A result of null means still playing.
+  function track(s) {
+    let right = 0, ms = 0;
+    for (; right < PRIZES.length; right++) {
+      const answer = room.answers?.[right]?.[s];
+      if (!answer) return score(right, ms, room.gone?.[s] ? "left" : null);
+      if (answer.result !== "right") return score(right, ms, answer.result);
+      ms += answer.ms;
+    }
+    return score(right, ms, "won");
+  }
+  const score = (right, ms, result) => ({ right, ms, result, prize: prizeFor(result || "walked", right) });
+
+  const playing = s => !track(s).result;
+  // Someone still has to answer this round.
+  const waiting = round => seats().some(s => { const t = track(s); return !t.result && t.right <= round; });
+  const compare = (a, b) => b.prize - a.prize || b.right - a.right || a.ms - b.ms;
+  function ranking() {
+    const list = seats().map(s => ({ seat: s, ...track(s) })).sort(compare);
+    list.forEach((p, i) => { p.place = i && !compare(list[i - 1], p) ? list[i - 1].place : i + 1; });
+    return list;
+  }
+  // The first player who is present opens each game.
+  const host = () => Object.keys(room.players || {}).map(Number).find(s => !room.away?.[s]);
+
+  function remember(extra) {
+    Rooms.session({ uid: Rooms.uid, ...(code && { code, seat }), ...extra });
+  }
+
+  function fail(text) {
+    $("join-status").textContent = text;
+    $("setup-error").textContent = text;
+    $("setup-error").hidden = !text;
+  }
+
+  const PROBLEMS = {
+    missing: "לא נמצא חדר כזה. בדקו את הקוד, או פתחו חדר חדש.",
+    version: "יש גרסה חדשה של המשחק. רעננו את הדף ונסו שוב.",
+    started: "המשחק בחדר הזה כבר התחיל. אפשר לנסות שוב כשיסתיים.",
+    full: "החדר מלא: כבר יש בו ארבעה שחקנים."
+  };
+
+  // What was typed as a room code. It accepts a whole invitation link, small letters, and
+  // typing with the keyboard left in Hebrew (the same keys, by the standard Israeli layout).
+  const HEBREW_KEYS = "שAנBבCגDקEכFעGיHןIחJלKךLצMמNםOפPרRדSאTוUהVסXטYזZ/Q'W";
+  function readCode(text) {
+    const link = /[?&]room=([a-z0-9]+)/i.exec(text);
+    return (link ? link[1] : text).replace(/[א-ת/']/g, c => HEBREW_KEYS[HEBREW_KEYS.indexOf(c) + 1] || "")
+      .toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  }
+
+  // The button on the start page: join the room in the link, or ask what to do.
+  function askRoom() {
+    if (linkCode()) return enter(linkCode());
+    if (!readName(true)) return;
+    $("join-status").textContent = "";
+    $("party-box").showModal();
+  }
+
+  function joinByCode() {
+    const wanted = readCode($("join-code").value);
+    if (wanted.length === 6) return enter(wanted);
+    $("join-status").textContent = "בקוד חדר יש 6 אותיות וספרות באנגלית.";
+    $("join-code").focus();
+  }
+
+  // Without a code a new room is opened.
+  async function enter(wanted = "") {
+    if (busy || code) return;
+    const name = readName(true);
+    if (!name) return;
+    busy = true;
+    const buttons = ["group", "play", "open-room", "join-room"];
+    for (const b of buttons) $(b).disabled = true;
+    $("join-status").textContent = "מתחברים...";
+    $("group").lastElementChild.textContent = "מתחברים...";
+    Sound.wake();
+    try {
+      const player = { name, seen };
+      const place = wanted ? await Rooms.join(wanted, VERSION, SIZE, player) : await Rooms.create(VERSION, player);
+      fail("");
+      $("join-code").value = "";
+      if ($("party-box").open) $("party-box").close();
+      connect(place);
+    } catch (error) {
+      fail(PROBLEMS[error.message] || "אין חיבור כרגע. נסו שוב בעוד רגע.");
+      if (error.message === "missing") setLink("");
+      Rooms.close();
+    } finally {
+      busy = false;
+      for (const b of buttons) $(b).disabled = false;
+      showInvitation();
+    }
+  }
+
+  function connect(place) {
+    ({ code, seat } = place);
+    document.body.dataset.seat = seat;
+    remember(Rooms.session());
+    setLink(code);
+    const timer = setInterval(removeAbsent, 1000);
+    stops = [Rooms.presence(code, seat), Rooms.watch(code, changed), () => clearInterval(timer)];
+  }
+
+  function disconnect(message = "") {
+    for (const stop of stops) stop();
+    stops = [];
+    Rooms.close();
+    stopClock();
+    Sound.music(0);
+    room = null;
+    code = view = "";
+    seat = null;
+    revealing = false;
+    state = null;
+    document.body.classList.remove("group", "watching");
+    delete document.body.dataset.seat;
+    Rooms.session({ uid: Rooms.uid });
+    show("start");
+    fail(message);
+    loadTop();
+  }
+
+  // Leaving on purpose. In the waiting room the seat becomes free again.
+  function leave() {
+    const others = Object.keys(room.players).some(s => Number(s) !== seat && !room.away?.[s]);
+    if (!others) Rooms.remove(code);
+    else if (!room.game) Rooms.update(code, { [`players/${seat}`]: null, [`away/${seat}`]: null });
+    else Rooms.update(code, { [`gone/${seat}`]: true, [`away/${seat}`]: Rooms.now() });
+    setLink("");
+    disconnect();
+  }
+
+  function setLink(value) {
+    history.replaceState(null, "", location.pathname + (value ? "?room=" + value : ""));
+    showInvitation();
+  }
+
+  function showInvitation() {
+    const invited = !!linkCode();
+    $("invited").hidden = !invited;
+    $("group").lastElementChild.textContent = invited ? "הצטרפות לחדר" : "משחק קבוצתי";
+    $("group").classList.toggle("primary", invited);
+    $("play").classList.toggle("primary", !invited);
+    $("play").textContent = invited ? "משחק יחיד" : "התחילו לשחק";
+  }
+
+  // A player who lost the connection has 30 seconds to come back.
+  function removeAbsent() {
+    if (!room || room.away?.[seat]) return;
+    for (const [s, since] of Object.entries(room.away || {})) {
+      if (Rooms.now() - since < AWAY_LIMIT) continue;
+      if (!room.game) Rooms.update(code, { [`players/${s}`]: null, [`away/${s}`]: null });
+      else if (!room.gone?.[s]) Rooms.update(code, { [`gone/${s}`]: true });
+    }
+  }
+
+  // Called with the whole room after every change.
+  function changed(next) {
+    if (!code) return;
+    if (!next) { setLink(""); return disconnect(PROBLEMS.missing); }
+    room = next;
+    if (room.players?.[seat]?.uid !== Rooms.uid) return disconnect("החיבור לחדר נותק. אפשר להצטרף שוב.");
+    if (!room.game) {
+      if (view !== "lobby") openLobby();
+      return renderLobby();
+    }
+    if (!seats().includes(seat)) return disconnect(PROBLEMS.started);
+    if (view === "lobby") return countdown();
+    if (view === "") return resume();
+    if (view === "play") { renderPlayers(); checkRound(); }
+    if (view === "results") renderResults();
+  }
+
+  // Waiting room
+  function openLobby() {
+    view = "lobby";
+    stopClock();
+    state = null;
+    revealing = false;
+    document.body.classList.remove("group", "watching");
+    remember();
+    show("room");
+    $("room-title").focus();
+  }
+
+  function renderLobby() {
+    const first = host();
+    const present = Object.keys(room.players).filter(s => !room.away?.[s]).length;
+    $("seats").replaceChildren(...Array.from({ length: SIZE }, (_, s) => {
+      const taken = !!room.players[s];
+      const li = el("li", `seat-${s}${taken ? " taken" : ""}`);
+      li.append(el("b", "", s + 1), el("bdi", "", taken ? nameOf(s) : "מקום פנוי"),
+        el("span", "", !taken ? "" : room.away?.[s] ? "מנותק" : s === seat ? "אתם" : s === first ? "פתיחת המשחק" : "מוכן"));
+      return li;
+    }));
+    $("room-code").textContent = code;
+    $("begin").disabled = first !== seat || present < 2;
+    $("room-status").textContent = present < 2 ? "צריך לפחות שני שחקנים. הזמינו חברים!"
+      : first === seat ? "אפשר להתחיל, או לחכות לעוד שחקנים." : `מחכים להתחלת המשחק על ידי ${nameOf(first)}.`;
+  }
+
+  function invite() {
+    openShare(`בואו לשחק איתי ב"הדרך למיליון"! מצטרפים כאן: ${location.origin}${location.pathname}?room=${code} או עם קוד החדר ${code}`, "הזמנת שחקנים");
+  }
+
+  async function copyCode() {
+    try { await navigator.clipboard.writeText(code); } catch {
+      // Copying is blocked: select the code so it can be copied by hand.
+      getSelection().selectAllChildren($("room-code"));
+      return;
+    }
+    $("code-label").textContent = "הועתק!";
+    setTimeout(() => { $("code-label").textContent = "קוד החדר"; }, 1500);
+  }
+
+  // Questions that none of the players has seen come first.
+  function begin() {
+    if (room.game || host() !== seat) return;
+    const all = Object.keys(room.players).map(Number);
+    const ready = all.filter(s => !room.away?.[s]);
+    if (ready.length < 2) return;
+    const known = [...new Set([...ready.flatMap(s => room.players[s].seen || []), ...seen])];
+    const changes = { answers: null, gone: null };
+    for (const s of all) if (!ready.includes(s)) changes[`players/${s}`] = changes[`away/${s}`] = null;
+    changes.game = { seats: ready, questions: chooseQuestions(known).map(q => ({ id: q.id, order: shuffle([0, 1, 2, 3]) })) };
+    Rooms.update(code, changes);
+  }
+
+  function countdown() {
+    view = "countdown";
+    renderLobby();
+    $("begin").disabled = true;
+    if ($("share-box").open) $("share-box").close();
+    Sound.prepare(1);
+    const mine = code;
+    const step = left => {
+      if (view !== "countdown" || code !== mine) return;
+      if (!left) return play(0);
+      $("room-status").textContent = `מתחילים בעוד ${left}...`;
+      Sound.play("tick");
+      setTimeout(step, 1000, left - 1);
+    };
+    step(3);
+  }
+
+  // Playing
+  function play(level, saved) {
+    const questions = room.game.questions.map(({ id, order }) => {
+      const q = window.QUESTIONS.find(x => x.id === id);
+      return q && { ...q, answers: order.map(k => q.answers[k]), correct: order.indexOf(q.correct) };
+    });
+    if (questions.includes(undefined)) return disconnect(PROBLEMS.version);
+    state = { group: true, level, questions, mainSubject: subjects[0], secondSubject: subjects[1], selected: null, removed: [], locked: false };
+    for (const id of LIFELINES) $(id).dataset.used = saved?.used?.includes(id) ? "1" : "";
+    view = "play";
+    document.body.classList.add("group");
+    show("game");
+    startRound(saved);
+    checkRound();
+  }
+
+  // After a refresh: back to the round the others are in, with the same clock and lifelines.
+  function resume() {
+    if (!seats().some(playing)) return openResults();
+    let round = 0;
+    while (!waiting(round)) round++;
+    play(round, Rooms.session());
+  }
+
+  function startRound(saved) {
+    revealing = false;
+    renderQuestion();
+    shownAt = Date.now();
+    const active = playing(seat);
+    document.body.classList.toggle("watching", !active);
+    if (!active || track(seat).right > state.level) {
+      state.locked = true;
+      stopClock();
+      wait(active ? "עניתם. מחכים לשאר השחקנים..." : "");
+    } else if (saved?.level === state.level) {
+      shownAt = saved.shownAt;
+      state.removed = saved.removed || [];
+      setTime(Math.max(1, Math.round((saved.deadline - Date.now()) / 1000)));
+      startClock();
+    }
+    updateControls();
+    renderPlayers();
+    keep();
+  }
+
+  function keep() {
+    if (view !== "play") return;
+    remember({ level: state.level, deadline: state.deadline, shownAt, removed: state.removed, used: LIFELINES.filter(id => $(id).dataset.used) });
+  }
+
+  // Text below the answers. Players who are out can go on watching or see the results.
+  function wait(text) {
+    if (text) { $("confirm").textContent = text; return; }
+    const button = el("button", "", "לתוצאות");
+    button.addEventListener("click", openResults);
+    $("confirm").replaceChildren(el("span", "", "אתם צופים בשאר השחקנים"), button);
+  }
+
+  // One answer, a walk or the end of the time: "right", "lost", "walked" or "timeout".
+  function report(result) {
+    stopClock();
+    state.locked = true;
+    updateControls();
+    wait({ walked: "פרשתם. מחכים לשאר השחקנים...", timeout: "נגמר הזמן! מחכים לשאר השחקנים..." }[result] || "ננעל. מחכים לשאר השחקנים...");
+    if (result === "timeout") Sound.play("timeout");
+    Rooms.update(code, { [`answers/${state.level}/${seat}`]: { result, ms: Math.min(199999, Date.now() - shownAt) } });
+  }
+
+  function choose(i) {
+    state.selected = i;
+    report(i === state.questions[state.level].correct ? "right" : "lost");
+    Sound.play("tick");
+  }
+
+  function checkRound() {
+    if (view !== "play" || revealing || waiting(state.level)) return;
+    revealing = true;
+    const game = state;
+    state.locked = true;
+    stopClock();
+    updateControls();
+    Sound.music(0);
+    Sound.play("lock");
+    $("confirm").textContent = "כל התשובות ננעלו...";
+    setTimeout(() => { if (state === game && view === "play") reveal(game); }, REVEAL_DELAY);
+  }
+
+  function reveal(game) {
+    const q = game.questions[game.level];
+    const mine = room.answers?.[game.level]?.[seat]?.result;
+    const buttons = $("answers").children;
+    if (game.selected !== null) buttons[game.selected].classList.replace("selected", "wrong");
+    buttons[q.correct].classList.remove("wrong", "selected");
+    buttons[q.correct].classList.add("correct");
+    $("confirm").textContent = mine === "right" ? "תשובה נכונה!" : `${mine === "lost" ? "טעות. " : ""}התשובה הנכונה: ${q.answers[q.correct]}`;
+    const milestone = mine === "right" && SAFE_LEVELS.includes(game.level + 1);
+    if (mine === "right") $("amount").textContent = money(PRIZES[game.level]);
+    document.body.classList.toggle("milestone", milestone);
+    Sound.play(milestone ? "milestone" : mine === "lost" ? "wrong" : mine === "walked" ? "walk" : "right");
+    renderPlayers(true);
+    setTimeout(() => {
+      if (state !== game || view !== "play") return;
+      if (!seats().some(playing)) return openResults();
+      game.level++;
+      startRound();
+      checkRound();
+    }, mine === "right" ? NEXT_DELAY : NEXT_DELAY * 1.5);
+  }
+
+  // The strip of players. It has a fixed place and size, so it never moves the question.
+  // Until the reveal it only tells who has answered, not whether they were right.
+  function renderPlayers(open = revealing && $("answers").querySelector(".correct")) {
+    const round = state.level;
+    $("players").style.setProperty("--count", seats().length);
+    $("players").replaceChildren(...seats().map(s => {
+      const t = track(s);
+      const answer = room.answers?.[round]?.[s];
+      const out = t.result && t.right < round || t.result === "left";
+      const hidden = answer && !open;
+      const status = out ? "out" : hidden ? "answered" : answer ? answer.result : room.away?.[s] ? "away" : "thinking";
+      const prize = hidden ? (round ? PRIZES[round - 1] : 0) : t.prize;
+      const li = el("li", `seat-${s} ${status}${s === seat ? " me" : ""}`);
+      const words = { out: "מחוץ למשחק", answered: "ענו", right: "תשובה נכונה", lost: "טעות", walked: "פרשו", timeout: "נגמר הזמן", away: "החיבור נותק, מחכים עד 30 שניות", thinking: "חושבים" }[status];
+      li.title = `${nameOf(s)}: ${words}`;
+      li.append(el("i"), el("bdi", "", nameOf(s)), el("span", "", money(prize)), el("em", "", words));
+      return li;
+    }));
+  }
+
+  // Results
+  function openResults() {
+    view = "results";
+    stopClock();
+    Sound.music(0);
+    document.body.classList.remove("group", "watching");
+    remember();
+    show("results");
+    renderResults();
+    $("results-title").focus();
+    const mine = ranking().find(p => p.seat === seat);
+    if (!seats().some(playing) && mine.place === 1 && mine.prize) {
+      celebrate();
+      Sound.play("win");
+    }
+  }
+
+  function renderResults() {
+    const list = ranking();
+    const open = list.some(p => !p.result);
+    const winners = list.filter(p => p.place === 1);
+    $("results-title").textContent = open ? "המשחק עוד נמשך" : winners.length > 1 ? "תיקו!"
+      : winners[0].seat === seat ? "ניצחתם!" : `${nameOf(winners[0].seat)} במקום הראשון!`;
+    const rows = list.map(p => {
+      const row = el("tr", `seat-${p.seat}${p.seat === seat ? " mine" : ""}`);
+      const name = el("td");
+      name.append(el("bdi", "", nameOf(p.seat)));
+      row.append(el("td", "", p.place), name, el("td", "", money(p.prize)),
+        el("td", "", p.result ? `${p.right}/${PRIZES.length}` : "משחקים"), el("td", "", `${(p.ms / 1000).toFixed(1)} שנ'`));
+      return row;
+    });
+    $("results-body").replaceChildren(...rows);
+    const first = host();
+    $("rematch").disabled = open || first !== seat;
+    $("results-status").textContent = open ? "הטבלה מתעדכנת עד שכולם מסיימים."
+      : first === seat ? "משחק נוסף מחזיר את כולם לחדר ההמתנה." : `משחק נוסף נפתח על ידי ${nameOf(first)}.`;
+  }
+
+  function rematch() {
+    const changes = { game: null, answers: null, gone: null };
+    for (const s of Object.keys(room.players)) {
+      if (room.away?.[s]) changes[`players/${s}`] = changes[`away/${s}`] = null;
+    }
+    changes[`players/${seat}`] = { ...room.players[seat], seen };
+    Rooms.update(code, changes);
+  }
+
+  function shareResult() {
+    const list = ranking();
+    const mine = list.find(p => p.seat === seat);
+    openShare(`שיחקנו "הדרך למיליון": מקום ${mine.place} מתוך ${list.length}, עם ${money(mine.prize)} (בדמיון). נראה אתכם: ${location.origin}${location.pathname}`);
+  }
+
+  async function init() {
+    if (!Rooms.available) return;
+    $("group").hidden = false;
+    document.querySelector(".modes").classList.add("two");
+    $("group").addEventListener("click", askRoom);
+    $("open-room").addEventListener("click", () => enter());
+    $("join-form").addEventListener("submit", e => { e.preventDefault(); joinByCode(); });
+    $("join-code").addEventListener("input", e => {
+      if (e.isComposing) return;
+      const clean = readCode(e.target.value);
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+    $("party-close").addEventListener("click", () => $("party-box").close());
+    $("party-box").addEventListener("click", e => { if (e.target === $("party-box")) $("party-box").close(); });
+    $("copy-code").addEventListener("click", copyCode);
+    $("invite").addEventListener("click", invite);
+    $("begin").addEventListener("click", begin);
+    $("rematch").addEventListener("click", rematch);
+    $("results-share").addEventListener("click", shareResult);
+    for (const b of document.querySelectorAll(".leave-room")) b.addEventListener("click", leave);
+    showInvitation();
+    // After a refresh, go straight back to the same seat.
+    const saved = Rooms.session();
+    if (!saved?.code || saved.code !== linkCode()) return;
+    const found = await Rooms.get(saved.code).catch(() => null);
+    if (found?.players?.[saved.seat]?.uid === Rooms.uid) connect(saved);
+    else Rooms.close();
+  }
+
+  init();
+  return { choose, report, keep, get debug() { return { room, code, seat, view, revealing, state }; } };
+})();
 </script>
 </body>
 </html>
