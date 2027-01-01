@@ -1995,7 +1995,16 @@ const SCORES_URL = "https://script.google.com/macros/s/AKfycbxyUZ_L1IAv7Rwb32YLF
 const NAME_KEY = "millionaire-name";
 // The same rule as in the sheet's script.
 const NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'"_-]{0,19}$/u;
-const cleanName = text => text.normalize("NFC").trim().replace(/\s+/g, " ");
+// Keyboards and copied text add characters that look right but are not in the rule: invisible
+// marks, curly quotes, Hebrew geresh, gershayim and maqaf. They are removed or made plain.
+const cleanName = text => text
+  .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+  .replace(/\s+/g, " ").replace(/\p{Cc}/gu, "")
+  .replace(/[\u05F3\u2018-\u201B\u2032\u0060\u00B4]/g, "'")
+  .replace(/[\u05F4\u201C-\u201F\u2033]/g, '"')
+  .replace(/[\u05BE\u2010-\u2015\u2212]/g, "-")
+  .normalize("NFC").replace(/(\p{M}{3})\p{M}+/gu, "$1").trim();
+const NAME_RULE = "השם צריך להתחיל באות או במספר. אפשר אותיות, מספרים ורווחים, עד 20 תווים, בלי אימוג'י.";
 
 async function callScores(options) {
   const response = await fetch(SCORES_URL, { ...options, signal: AbortSignal.timeout(20000) });
@@ -2025,7 +2034,7 @@ function renderTop(top, message) {
       const row = body.insertRow();
       row.classList.toggle("mine", !!s.mine);
       const name = document.createElement("bdi");
-      name.textContent = s.name;
+      name.textContent = cleanName(s.name);
       row.insertCell().textContent = i + 1;
       row.insertCell().append(name);
       row.insertCell().textContent = money(s.prize);
@@ -2070,7 +2079,7 @@ async function saveScore() {
   const name = cleanName($("save-name").value);
   if (!NAME_PATTERN.test(name)) {
     $("save-form").hidden = false;
-    $("save-status").textContent = "כתבו שם של עד 20 תווים, באותיות ובמספרים.";
+    $("save-status").textContent = name ? NAME_RULE : "כתבו שם כדי לשמור את התוצאה.";
     return;
   }
   rememberName(name);
@@ -2135,7 +2144,7 @@ function show(id) {
 function readName(required) {
   const name = cleanName($("player-name").value);
   const problem = !name ? (required ? "כתבו שם כדי שהשחקנים האחרים יזהו אתכם." : "")
-    : NAME_PATTERN.test(name) ? "" : "השם יכול לכלול אותיות, מספרים ורווחים, עד 20 תווים.";
+    : NAME_PATTERN.test(name) ? "" : NAME_RULE;
   $("setup-error").textContent = problem;
   $("setup-error").hidden = !problem;
   if (problem) {
