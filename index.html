@@ -3,216 +3,471 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050716">
   <title>הדרך למיליון</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b24'/%3E%3Cpath d='M16 4l10 12-10 12L6 16z' fill='%23f2a33a'/%3E%3C/svg%3E">
   <style>
 :root {
-  --bg: #0b0920;
-  --panel: #1b1550;
-  --box: #0a0a14;
-  --line: #a9a6c9;
-  --text: #f5f3ff;
-  --gold: #e3b93c;
-  --green: #1f8a4c;
-  --red: #b3322f;
+  --bg: #04061a;
+  --line: #6fb7e8;
+  --muted: #a9bddb;
+  --text: #f4f8ff;
+  --orange: #f59a2c;
+  --gold: #ffd278;
+  --green: #17793f;
+  --red: #a82a2a;
+  --glass: rgb(5 9 32 / .82);
+  --side: 270px;
+  --beams: .8;
+  --crowd: .9;
+  --set: .8;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
-  font: 1.05rem/1.5 "Segoe UI", Arial, sans-serif;
+  font: 1.05rem/1.5 "Segoe UI", "Heebo", "Noto Sans Hebrew", Arial, sans-serif;
 }
-#app { max-width: 1100px; margin: 0 auto; padding: 1rem; }
 h1, h2, p { margin: 0; }
-h1 { font-size: 2.6rem; color: var(--gold); line-height: 1.2; }
+.defs { position: absolute; }
+
+/* Studio backdrop. It gets darker and more tense as the prizes grow. */
+.stage { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #0e2270, #060a2c 55%, #02030e); }
+.stage svg { width: 100%; height: 100%; display: block; }
+.stage::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--dark, 0); transition: opacity 1.5s; }
+.crowd { opacity: var(--crowd); transition: opacity 1.5s; }
+.crowd rect { color: #12041c; fill-opacity: .9; }
+.beams { opacity: var(--beams); transition: opacity 1.5s; }
+.set, .seats { opacity: var(--set); }
+.floor-lines { opacity: .55; }
+body[data-mood="2"] { --crowd: .45; --dark: .15; }
+body[data-mood="3"] { --crowd: .12; --beams: .6; --dark: .38; }
+body[data-mood="won"] { --beams: 1; --crowd: 1; }
+body:not(.playing) { --set: .35; --dark: .2; }
+body[data-mood="won"] .stage :is(.back-glow, .beams, .floor) { filter: hue-rotate(170deg) saturate(1.2) brightness(1.15); }
 
 button, select, input {
   font: inherit;
   color: var(--text);
-  background: var(--panel);
-  border: 2px solid var(--line);
+  background: #0a1136;
+  border: 1.5px solid var(--line);
   border-radius: 8px;
   padding: .5rem 1rem;
   min-height: 44px;
 }
-button { cursor: pointer; }
-button:hover:enabled { border-color: var(--gold); }
+button { cursor: pointer; transition: border-color .15s, box-shadow .15s, filter .15s; }
+button:hover:enabled { border-color: var(--orange); }
 button:disabled { cursor: default; opacity: .45; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.primary { background: var(--gold); border-color: var(--gold); color: #1a1400; font-weight: 700; }
+.primary {
+  background: linear-gradient(#ffc266, #f59a2c 55%, #e07f12);
+  border-color: #ffd9a0;
+  color: #1c0e00;
+  font-weight: 700;
+  box-shadow: 0 0 22px rgb(245 154 44 / .35);
+}
+.primary:hover:enabled { filter: brightness(1.1); border-color: #fff; }
 
+.card { background: var(--glass); border: 1px solid rgb(111 183 232 / .45); border-radius: 14px; padding: 1.1rem; }
+
+/* Start and end screens */
 .screen {
-  min-height: calc(100vh - 2rem);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1rem;
   text-align: center;
+  position: relative;
 }
-.screen select, .screen input, .screen .primary { width: min(100%, 280px); }
+.brand { display: grid; justify-items: center; }
+.road { width: min(88vw, 560px); filter: drop-shadow(0 0 8px rgb(245 154 44 / .6)); }
+h1 {
+  font-size: clamp(2.8rem, 9vw, 5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--gold);
+  background: linear-gradient(#fff6da 15%, #ffd278 45%, #e08a1e 60%, #ffe3a6 90%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 14px rgb(40 110 255 / .8));
+}
+.lobby { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 1rem; width: min(100%, 900px); }
+.lobby > * { flex: 1 1 320px; }
+.lobby > .card:first-child { display: grid; gap: .7rem; align-content: center; justify-items: center; }
+.screen input, .screen .primary { width: min(100%, 300px); }
+.screen .primary { font-size: 1.2rem; min-height: 52px; }
+.friend { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
+.friend label { display: grid; gap: .25rem; font-size: .95rem; }
+.sub { font-weight: 600; }
 .error { color: #ffb3ae; }
-.name { display: grid; gap: .3rem; justify-items: center; }
-.note { font-size: .9rem; color: var(--line); max-width: 30rem; }
+.name { display: grid; gap: .3rem; justify-items: center; width: 100%; font-weight: 600; }
+.note { font-size: .88rem; color: var(--muted); max-width: 26rem; }
 #save-form { display: grid; gap: .6rem; justify-items: center; }
-.top10 { width: min(100%, 520px); }
-.top10 table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
-.top10 caption { color: var(--gold); font-size: 1.3rem; font-weight: 700; padding: .4rem; }
-.top10 th, .top10 td { padding: .35rem .6rem; text-align: start; }
-.top10 th { color: var(--line); font-size: .9rem; }
-.top10 td { font-variant-numeric: tabular-nums; }
+#end-title { font-size: 2.2rem; outline: none; }
+#end-detail, #save-status { max-width: 40rem; text-shadow: 0 1px 6px #000; }
+
+.top10 { width: min(100%, 540px); }
+.top10 table { width: 100%; border-collapse: collapse; }
+.top10 caption { color: var(--gold); font-size: 1.3rem; font-weight: 700; padding-bottom: .4rem; }
+.top10 th, .top10 td { padding: .32rem .6rem; text-align: start; }
+.top10 th { color: var(--muted); font-size: .88rem; }
+.top10 td { font-variant-numeric: tabular-nums; border-top: 1px solid rgb(111 183 232 / .22); }
+.top10 td:first-child { color: var(--orange); font-weight: 700; }
 .top10 td:nth-child(2) { overflow-wrap: anywhere; }
-.top10 tr.mine { background: var(--gold); color: #1a1400; font-weight: 700; }
-.prize { font-size: 2.6rem; font-weight: 700; color: var(--gold); }
+.top10 tr.mine td { background: var(--orange); color: #1c0e00; font-weight: 700; }
 
-#game { display: grid; grid-template-columns: 1fr 220px; gap: 1rem; align-items: start; }
-.board {
-  background: var(--panel);
-  border: 6px solid #8d8d98;
-  border-radius: 10px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: .9rem;
+/* Game: the prize panel beside the studio, as on television */
+#game { min-height: 100vh; min-height: 100dvh; display: grid; grid-template: auto 1fr / var(--side) 1fr; }
+.lifelines { grid-area: 1 / 1; display: flex; justify-content: center; gap: .5rem; padding: 1.2rem .8rem .6rem; }
+.ladder { grid-area: 2 / 1; }
+.board { grid-area: 1 / 2 / 3 / 3; }
+#game::before {
+  content: "";
+  grid-area: 1 / 1 / 3 / 2;
+  background:
+    linear-gradient(rgb(2 4 18 / .35), rgb(2 4 18 / .75)),
+    repeating-conic-gradient(from 250deg at 115% 105%, #02040f 0 2deg, #17326f 3.5deg, #050a22 5deg 7deg, #2c5596 8deg, #02040f 9.5deg 13deg);
+  border-inline-end: 2px solid #31547f;
+  box-shadow: 0 0 40px #000;
 }
-.toolbar, .lifelines, .friend { display: flex; flex-wrap: wrap; gap: .5rem; }
-.toolbar { justify-content: space-between; align-items: center; }
-.friend { justify-content: center; gap: 1rem; }
-.friend label { display: grid; gap: .3rem; }
-.clock { display: grid; justify-items: center; font-size: .9rem; min-width: 5.5rem; }
-.clock i { width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(transparent var(--gone, 0%), #c9c9cf 0); }
-.clock.low span { color: #ffb3ae; font-weight: 700; }
-.bottom { display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 48px; }
-.walk { background: none; color: #ffe92e; font-size: 1.2rem; }
-.lifelines button { border-radius: 999px; }
-.lifelines button[data-used="1"] {
-  opacity: .75;
-  background-image: linear-gradient(to top right, transparent 47%, #e8432e 47% 53%, transparent 53%),
-    linear-gradient(to bottom right, transparent 47%, #e8432e 47% 53%, transparent 53%);
+.lifelines button {
+  position: relative;
+  width: 72px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 25%, #1d3f8f, #050a24 75%);
+  font-weight: 800;
 }
-.help { min-height: 1.6em; color: #ffe92e; font-size: 1.15rem; }
-.progress { text-align: center; color: var(--gold); }
+.lifelines svg { height: 24px; fill: currentColor; }
+.lifelines button:hover:enabled { box-shadow: 0 0 16px rgb(245 154 44 / .6); }
+.lifelines button[data-used="1"] { opacity: .8; color: #7f8ba6; border-color: #5b6a88; }
+.lifelines button[data-used="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent 46%, #f0442e 46% 54%, transparent 54%),
+    linear-gradient(to bottom right, transparent 46%, #f0442e 46% 54%, transparent 54%);
+}
+.ladder { list-style: none; margin: 0; padding: .4rem .9rem 1rem; align-self: center; direction: ltr; }
+.ladder li {
+  display: grid;
+  grid-template-columns: 1.8rem 1rem 1fr;
+  align-items: center;
+  padding: .16rem .8rem;
+  color: #f2a552;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+.ladder li span:first-child { text-align: end; }
+.ladder li span:last-child { grid-column: 3; text-align: end; font-size: 1.1rem; }
+.ladder li.done::before { content: "◆"; grid-area: 1 / 2; font-size: .55rem; justify-self: end; }
+.ladder li.safe { color: #fff; font-weight: 700; }
+.ladder li.current { background: linear-gradient(#ffb95c, #ee8a1a); color: #1c0e00; font-weight: 700; text-shadow: none; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); }
 
-/* Six-sided boxes: the outer shape is the border, ::before is the fill. */
+.board { display: flex; flex-direction: column; gap: .8rem; padding: 1rem 0 .6rem; min-width: 0; }
+.board > * { width: min(100% - 2rem, 1060px); margin-inline: auto; }
+.toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+.toolbar button { background: rgb(5 9 32 / .75); justify-self: start; }
+.toolbar #sound { justify-self: end; }
+.walk { color: var(--gold); }
+.clock { position: relative; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: #03061a; box-shadow: 0 0 24px rgb(40 110 255 / .55); }
+.clock i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#1b2547 var(--gone, 0%), var(--ring, #7cc6ff) 0); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
+.clock span { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.clock.low { --ring: #ff5a3c; }
+.clock.low span { color: #ff9a86; }
+
+.screen-area { flex: 1; min-height: 7.2rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
+.help:empty, #votes:empty { display: none; }
+.help, #votes { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: .6rem 1.2rem; font-size: 1.2rem; animation: rise .35s; }
+.help.won-amount { border: 0; background: radial-gradient(closest-side, rgb(2 5 24 / .9), transparent); padding: 1rem 4rem; font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1.1; font-weight: 900; color: var(--gold); text-shadow: 0 0 26px rgb(245 154 44 / .8); }
+.board > .progress { width: fit-content; padding: .1rem 1.2rem; border-radius: 99px; background: rgb(3 6 26 / .75); text-align: center; color: var(--gold); font-weight: 600; }
+
+/* Six-sided bars: the outer shape is the border, ::before is the fill.
+   A thin line runs behind each row, out to the edges of the studio. */
 .hex {
+  --shape: polygon(0 50%, 7px 43%, 22px 9%, 32px 0, calc(100% - 32px) 0, calc(100% - 22px) 9%, calc(100% - 7px) 43%, 100% 50%, calc(100% - 7px) 57%, calc(100% - 22px) 91%, calc(100% - 32px) 100%, 32px 100%, 22px 91%, 7px 57%);
   position: relative;
   isolation: isolate;
   border: 0;
   border-radius: 0;
-  background: var(--line);
-  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%);
+  background: linear-gradient(#c9ecff, #3a7fbd 50%, #c9ecff);
+  clip-path: var(--shape);
 }
 .hex::before {
   content: "";
   position: absolute;
   inset: 2px;
   z-index: -1;
-  background: var(--fill, var(--box));
-  clip-path: inherit;
+  background: var(--fill, linear-gradient(#141a30, #000 40%, #03050f));
+  clip-path: var(--shape);
 }
+.question-row, .prize-row { position: relative; filter: drop-shadow(0 0 9px rgb(70 150 255 / .5)); }
+.question-row::before, .prize-row::before, .answers::before, .answers::after {
+  content: "";
+  position: absolute;
+  inset-inline: -50vw;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: linear-gradient(90deg, #3a7fbd, #b5e2ff, #3a7fbd);
+}
+.board { overflow-x: clip; }
 .question {
-  min-height: 5.5rem;
-  padding: .8rem 2.4rem;
+  min-height: 5.6rem;
+  padding: .7rem 2.8rem;
   display: grid;
   place-items: center;
   text-align: center;
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+  font-weight: 700;
   line-height: 1.35;
   outline: none;
+  animation: open .4s;
 }
-.answers { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.answer { padding: .7rem 2.2rem; min-height: 56px; text-align: start; display: flex; align-items: center; gap: .6rem; }
-.answer b { color: var(--gold); }
-.answer:hover:enabled, .answer:focus-visible { background: var(--gold); outline: none; }
+.answers { --gap: .7rem; position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--gap) 1.6rem; filter: drop-shadow(0 0 7px rgb(70 150 255 / .4)); }
+.answers::before { top: calc((100% - var(--gap)) / 4 - 1px); }
+.answers::after { top: auto; bottom: calc((100% - var(--gap)) / 4 - 1px); }
+.answer { z-index: 1; padding: .6rem 2rem; min-height: 58px; text-align: start; display: flex; align-items: center; gap: .55rem; font-size: 1.2rem; font-weight: 700; animation: open .35s backwards; }
+.answer:nth-child(2) { animation-delay: .1s; }
+.answer:nth-child(3) { animation-delay: .2s; }
+.answer:nth-child(4) { animation-delay: .3s; }
+.answer b { color: var(--orange); white-space: nowrap; }
+.answer b::before { content: "◆"; font-size: .6em; vertical-align: .2em; margin-inline-end: .35em; }
+.answer:hover:enabled, .answer:focus-visible { background: var(--orange); --fill: linear-gradient(#2a2f4d, #0a1030); outline: none; }
 .answer:disabled { opacity: 1; }
-.answer.gone { visibility: hidden; }
-.answer.selected { --fill: var(--gold); color: #1a1400; }
-.answer.selected b { color: inherit; }
-.answer.correct { --fill: var(--green); color: #fff; }
-.answer.wrong { --fill: var(--red); color: #fff; }
-.answer.correct b, .answer.wrong b { color: inherit; }
-.confirm { min-height: 48px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; }
+.answer.gone bdi, .answer.gone b { visibility: hidden; }
+.answer.selected { --fill: linear-gradient(#ffbe66, #f0901f); color: #1c0e00; }
+.answer.correct { --fill: linear-gradient(#2aa35a, var(--green) 60%); color: #fff; }
+.answer.correct::before { animation: flash .3s 4 alternate; }
+.answer.wrong { --fill: linear-gradient(#c94040, var(--red) 60%); color: #fff; }
+.answer.selected b, .answer.correct b, .answer.wrong b { color: inherit; }
+.confirm { min-height: 54px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; font-weight: 600; text-shadow: 0 1px 5px #000, 0 0 10px #000; }
+.confirm button { text-shadow: none; }
 
-.bars { display: flex; justify-content: center; gap: 1.2rem; }
-.bar { width: 3rem; text-align: center; font-size: .95rem; }
-.bar .track { height: 70px; display: flex; align-items: flex-end; }
-.bar i { display: block; width: 100%; min-height: 2px; background: #a03bb0; }
+.bars { display: flex; justify-content: center; gap: 1rem; }
+.bar { width: 3rem; text-align: center; font-size: .95rem; line-height: 1.3; }
+.bar .track { height: 64px; display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.bar i { display: block; width: 100%; min-height: 2px; background: linear-gradient(#e85fb0, #5b2cc9); transform-origin: bottom; animation: grow .7s; }
 
-.ladder { list-style: none; margin: 0; padding: .5rem; background: var(--panel); border-radius: 10px; }
-.ladder li { display: flex; justify-content: space-between; padding: .2rem .7rem; border-radius: 6px; color: var(--line); font-variant-numeric: tabular-nums; }
-.ladder li.safe { color: #fff; font-weight: 700; }
-.ladder li.current { background: var(--gold); color: #1a1400; font-weight: 700; }
+.prize-row { width: min(100%, 460px); }
+.prize { padding: .5rem 3rem; font-size: clamp(2.2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.3; color: var(--gold); }
+#end { overflow-x: clip; }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -5vh; width: 12px; height: 16px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); animation: fall linear infinite; }
 
-@media (max-width: 760px) {
-  #app { padding: .5rem; }
-  #game { grid-template-columns: 1fr; }
-  .ladder { display: none; }
-  .board { padding: .7rem; border-width: 3px; }
-  .question { font-size: 1.15rem; padding-inline: 1.8rem; }
+@keyframes open { from { opacity: 0; transform: scaleX(.85); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes flash { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+@keyframes fall { to { transform: translateY(112vh) rotate(540deg); } }
+
+@media (min-width: 861px) {
+  /* The studio fills the space left of the prize panel. */
+  body.playing .stage { right: var(--side); }
 }
-@media (max-width: 480px) {
-  .bottom { flex-wrap: wrap; }
-  #votes { order: 1; flex-basis: 100%; }
-  .answers { grid-template-columns: 1fr; }
+@media (min-width: 861px) and (max-height: 640px) {
+  .ladder li { padding-block: 0; line-height: 1.35; }
+  .screen-area { min-height: 4rem; }
+}
+@media (max-width: 860px) {
+  #game { display: flex; flex-direction: column; }
+  #game::before, .ladder { display: none; }
+  .lifelines { padding: .7rem .5rem 0; gap: .9rem; }
+  .board { flex: 1; padding-top: .6rem; gap: .6rem; }
+  .board > * { width: calc(100% - 1rem); }
+  .clock { width: 70px; height: 70px; }
+  .clock span { font-size: 1.6rem; }
+}
+@media (max-width: 560px) {
+  .answers { --gap: .45rem; grid-template-columns: 1fr; }
+  .answers::before, .answers::after { display: none; }
+  .answer { min-height: 52px; font-size: 1.1rem; }
+  .question { min-height: 5rem; padding-inline: 2.2rem; }
+  .screen-area { min-height: 6.5rem; }
+  .top10 th, .top10 td { padding-inline: .35rem; }
+}
+/* Everything must fit without scrolling while the clock runs. */
+@media (max-width: 560px) and (max-height: 760px) {
+  .lifelines { padding-top: .4rem; }
+  .lifelines button { width: 64px; height: 40px; min-height: 0; }
+  .board { padding-block: .4rem .2rem; gap: .4rem; }
+  .clock { width: 54px; height: 54px; }
+  .clock span { font-size: 1.3rem; }
+  .screen-area { min-height: 3.5rem; flex-wrap: nowrap; gap: .5rem; }
+  .help, #votes { padding: .3rem .7rem; font-size: 1rem; }
+  .bars { gap: .5rem; }
+  .bar { width: 2.3rem; font-size: .85rem; }
+  .bar .track { height: 32px; }
+  .progress { font-size: .9rem; }
+  .question { min-height: 4rem; padding-block: .4rem; font-size: 1.08rem; line-height: 1.25; }
+  .answers { --gap: .35rem; }
+  .answer { min-height: 46px; padding-block: .3rem; }
+  .confirm { min-height: 46px; }
+}
+@media (min-width: 561px) and (max-height: 480px) {
+  .board { padding-block: .3rem 0; gap: .25rem; }
+  .clock { width: 46px; height: 46px; }
+  .clock span { font-size: 1.15rem; }
+  .screen-area { min-height: 2.5rem; }
+  .help, #votes { padding: .15rem .8rem; font-size: 1rem; }
+  .help.won-amount { font-size: 2.2rem; padding-block: .2rem; }
+  .bar { font-size: .8rem; line-height: 1.15; }
+  .bar .track { height: 22px; }
+  .progress { font-size: .85rem; line-height: 1.3; }
+  .question { min-height: 2.9rem; padding-block: .25rem; font-size: 1.1rem; }
+  .answers { --gap: .3rem; }
+  .answer { min-height: 44px; padding-block: .2rem; font-size: 1.05rem; }
+  .confirm { min-height: 46px; }
+  .ladder { padding-block: 0; }
+  .ladder li { font-size: .9rem; line-height: 1.2; }
+  .lifelines { padding-block: .3rem; }
+}
+@media (min-width: 561px) and (max-width: 860px) and (max-height: 480px) {
+  #game { position: relative; }
+  .lifelines { position: absolute; z-index: 2; top: 0; inset-inline-start: 6.3rem; gap: .3rem; }
+  .lifelines button { width: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .confetti { display: none; }
 }
 </style>
 </head>
 <body>
+  <!-- Studio backdrop, drawn for this game. Colours and lighting are set in style.css. -->
+  <div class="stage" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d8f0ff" stop-opacity=".95"/>
+          <stop offset=".35" stop-color="#4b9dff" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#1b48d8" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#8fd0ff" stop-opacity=".9"/><stop offset=".4" stop-color="#2a63e8" stop-opacity=".4"/><stop offset="1" stop-color="#1030a0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="crowd-glow"><stop offset="0" stop-color="#d0207c" stop-opacity=".75"/><stop offset="1" stop-color="#6a0a58" stop-opacity="0"/></radialGradient>
+        <radialGradient id="floor" cy=".25"><stop offset="0" stop-color="#9fd4f5" stop-opacity=".75"/><stop offset=".35" stop-color="#2f63b8" stop-opacity=".55"/><stop offset="1" stop-color="#060a24" stop-opacity=".9"/></radialGradient>
+        <linearGradient id="metal"><stop offset="0" stop-color="#3b4a6b"/><stop offset=".5" stop-color="#dfeaf5"/><stop offset="1" stop-color="#4b5b7d"/></linearGradient>
+        <pattern id="heads" width="64" height="46" patternUnits="userSpaceOnUse">
+          <circle cx="16" cy="16" r="9"/><path d="M0 46q2-22 16-22t16 22z"/>
+          <circle cx="48" cy="28" r="9"/><path d="M32 58q2-22 16-22t16 22z"/>
+        </pattern>
+        <clipPath id="floor-clip"><ellipse cx="800" cy="700" rx="1000" ry="265"/></clipPath>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+      <g class="crowd">
+        <ellipse cx="190" cy="330" rx="430" ry="210" fill="url(#crowd-glow)"/>
+        <ellipse cx="1410" cy="330" rx="430" ry="210" fill="url(#crowd-glow)"/>
+        <rect y="270" width="520" height="190" fill="url(#heads)"/>
+        <rect x="1080" y="270" width="520" height="190" fill="url(#heads)"/>
+      </g>
+      <ellipse cx="800" cy="330" rx="470" ry="330" fill="url(#glow)" class="back-glow"/>
+      <g filter="url(#soft)">
+        <g class="beams left" fill="url(#beam)">
+          <path d="M150-20l20 0L470 620H250z"/><path d="M390-20l20 0L640 640H470z"/><path d="M610-20l20 0L790 560H650z"/>
+        </g>
+        <g class="beams right" fill="url(#beam)">
+          <path d="M1450-20l-20 0L1130 620h220z"/><path d="M1210-20l-20 0L960 640h170z"/><path d="M990-20l-20 0L810 560h140z"/>
+        </g>
+      </g>
+      <g class="set" fill="none" stroke="url(#metal)">
+        <path d="M560 480Q440 250 590 20" stroke-width="20"/><path d="M1040 480Q1160 250 1010 20" stroke-width="20"/>
+        <path d="M610 480Q505 250 640 20M990 480Q1095 250 960 20" stroke-width="4"/>
+        <path d="M540 420l58 12M520 350l48 4M514 280l46-4M523 200l47-12M546 120l48-18M1060 420l-58 12M1080 350l-48 4M1086 280l-46-4M1077 200l-47-12M1054 120l-48-18" stroke-width="3"/>
+      </g>
+      <g class="floor" clip-path="url(#floor-clip)">
+        <ellipse cx="800" cy="700" rx="1000" ry="265" fill="url(#floor)"/>
+        <g class="floor-lines" fill="none" stroke="#a9dcff">
+          <ellipse cx="800" cy="560" rx="250" ry="58" stroke-width="5"/><ellipse cx="800" cy="575" rx="430" ry="100" stroke-width="3"/>
+          <ellipse cx="800" cy="600" rx="660" ry="165" stroke-width="3"/><ellipse cx="800" cy="630" rx="920" ry="245" stroke-width="2"/>
+          <path d="M800 618V980M700 613L460 980M900 613L1140 980M610 598L60 980M990 598L1540 980M560 578L-300 800M1040 578L1900 800M552 555L-300 600M1048 555L1900 600" stroke-width="2"/>
+        </g>
+      </g>
+      <g class="seats">
+        <path d="M786 470h28l10 84h-48z" fill="#26324f"/><path d="M748 408h104l-10 62h-84z" fill="#111a33" stroke="#7fb9e8" stroke-width="3"/>
+        <path d="M800 420l15 18-15 18-15-18z" fill="#f2a33a"/>
+        <g id="seat"><path d="M655 365q-14 2-12 20l8 74q2 14 16 14h48q10 0 10-9t-10-9h-38l-9-76q-2-15-13-14z" fill="#0a1022" stroke="#6f93bd" stroke-width="2"/><path d="M684 473v74M650 556q34-22 68 0" stroke="#8fa8c6" stroke-width="5" fill="none"/></g>
+        <use href="#seat" transform="matrix(-1 0 0 1 1600 0)"/>
+      </g>
+    </svg>
+  </div>
+  <svg width="0" height="0" class="defs" aria-hidden="true"><defs><path id="gem" d="M0-7L6 0 0 7-6 0z"/></defs></svg>
+
   <main id="app">
     <section id="start" class="screen">
-      <h1>הדרך למיליון</h1>
-      <p>חמש עשרה שאלות, שלושה גלגלי הצלה, ומיליון דולר בדמיון.</p>
-      <p>במה החבר הטלפוני שלכם מבין?</p>
-      <div class="friend">
-        <label>נושא ראשי <select id="main-subject"></select></label>
-        <label>נושא משני <select id="second-subject"></select></label>
+      <header class="brand">
+        <svg class="road" viewBox="0 0 620 76" aria-hidden="true">
+          <path d="M600 60Q300 62 20 11" fill="none" stroke="#4d9bdc" stroke-width="1.5"/>
+          <g fill="#f2a33a"><use href="#gem" x="590" y="60"/><use href="#gem" x="550" y="59"/><use href="#gem" x="510" y="58"/><use href="#gem" x="470" y="56"/><use href="#gem" x="390" y="51"/><use href="#gem" x="350" y="48"/><use href="#gem" x="310" y="44"/><use href="#gem" x="270" y="40"/><use href="#gem" x="190" y="32"/><use href="#gem" x="150" y="27"/><use href="#gem" x="110" y="23"/><use href="#gem" x="70" y="17"/></g>
+          <g fill="#fff"><use href="#gem" transform="translate(430 53.5) scale(1.5)"/><use href="#gem" transform="translate(230 36) scale(1.5)"/></g>
+          <use href="#gem" transform="translate(28 14) scale(2)" fill="#ffd978"/>
+        </svg>
+        <h1>הדרך למיליון</h1>
+        <p>חמש עשרה שאלות, שלושה גלגלי הצלה, ומיליון דולר בדמיון.</p>
+      </header>
+      <div class="lobby">
+        <div class="card">
+          <label class="name">שם השחקן <input id="player-name" maxlength="20" autocomplete="nickname"></label>
+          <p class="note">השם והזכייה יוצגו לכולם בטבלה. מומלץ לבחור כינוי. אפשר גם להוסיף שם בסוף המשחק.</p>
+          <p class="sub">במה החבר הטלפוני שלכם מבין?</p>
+          <div class="friend">
+            <label>נושא ראשי <select id="main-subject"></select></label>
+            <label>נושא משני <select id="second-subject"></select></label>
+          </div>
+          <button id="play" class="primary">התחילו לשחק</button>
+          <p id="setup-error" class="error" role="alert" hidden></p>
+        </div>
+        <div class="top10 card" aria-live="polite" hidden></div>
       </div>
-      <label class="name">שם השחקן <input id="player-name" maxlength="20" autocomplete="nickname"></label>
-      <p class="note">השם והזכייה יוצגו לכולם בטבלה. מומלץ לבחור כינוי. אפשר גם להוסיף שם בסוף המשחק.</p>
-      <button id="play" class="primary">התחילו לשחק</button>
-      <p id="setup-error" class="error" role="alert" hidden></p>
-      <div class="top10" aria-live="polite" hidden></div>
     </section>
 
     <section id="game" hidden>
-      <div class="board">
-        <div class="toolbar">
-          <div class="lifelines" role="group" aria-label="גלגלי הצלה">
-            <button id="fifty" aria-label="חמישים חמישים"><bdi dir="ltr">50:50</bdi></button>
-            <button id="phone">חבר טלפוני</button>
-            <button id="audience">קהל</button>
-          </div>
-          <div id="clock" class="clock" role="timer"><i></i><span></span></div>
-        </div>
-        <div id="help" class="help" aria-live="polite"></div>
-        <p id="progress" class="progress"></p>
-        <h2 id="question" class="hex question" tabindex="-1"></h2>
-        <div id="answers" class="answers"></div>
-        <div id="confirm" class="confirm" aria-live="polite"></div>
-        <div class="bottom">
-          <button id="walk" class="walk">לפרוש</button>
-          <div id="votes" aria-live="polite"></div>
-          <button id="sound" aria-pressed="true">צליל פועל</button>
-        </div>
+      <div class="lifelines" role="group" aria-label="גלגלי הצלה">
+        <button id="fifty" aria-label="חמישים חמישים" title="חמישים חמישים"><bdi dir="ltr">50:50</bdi></button>
+        <button id="phone" aria-label="חבר טלפוני" title="חבר טלפוני"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.500l3 .9 1 4.6-2.2 1.900a13 13 0 005.7 5.700l1.9-2.2 4.6 1 .9 3c-.3 2.3-2 3.8-4.3 3.600C9.8 20.3 3.7 14.2 3 6.8 2.8 4.5 4.3 2.8 6.6 2.500z"/></svg></button>
+        <button id="audience" aria-label="קהל" title="קהל"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="7" r="4"/><path d="M8.5 21c0-5.5 3-8.5 7.5-8.500s7.5 3 7.5 8.500z"/><circle cx="6" cy="9" r="3"/><circle cx="26" cy="9" r="3"/><path d="M.5 20c0-4.5 2-7 5.5-7 1.2 0 2.2.3 3 .8C7.4 15.5 6.7 17.5 6.6 20zM31.5 20c0-4.5-2-7-5.5-7-1.2 0-2.2.3-3 .8 1.6 1.7 2.3 3.7 2.4 6.200z"/></svg></button>
       </div>
       <ol id="ladder" class="ladder" aria-label="סולם הפרסים"></ol>
+      <div class="board">
+        <div class="toolbar">
+          <button id="walk" class="walk">לפרוש</button>
+          <div id="clock" class="clock" role="timer"><i></i><span></span></div>
+          <button id="sound" aria-pressed="true">צליל פועל</button>
+        </div>
+        <div class="screen-area">
+          <div id="help" class="help" aria-live="polite"></div>
+          <div id="votes" aria-live="polite"></div>
+        </div>
+        <p id="progress" class="progress"></p>
+        <div class="question-row"><h2 id="question" class="hex question" tabindex="-1"></h2></div>
+        <div id="answers" class="answers"></div>
+        <div id="confirm" class="confirm" aria-live="polite"></div>
+      </div>
     </section>
 
     <section id="end" class="screen" hidden>
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
       <h2 id="end-title" tabindex="-1"></h2>
-      <p id="end-prize" class="prize"></p>
+      <div class="prize-row"><p id="end-prize" class="hex prize"></p></div>
       <p id="end-detail"></p>
-      <form id="save-form" hidden>
+      <form id="save-form" class="card" hidden>
         <label class="name">שם לטבלה <input id="save-name" maxlength="20" autocomplete="nickname"></label>
         <button id="save">שמירת התוצאה</button>
       </form>
       <p id="save-status" role="status"></p>
       <button id="again" class="primary">משחק חדש</button>
-      <div class="top10" aria-live="polite" hidden></div>
+      <div class="top10 card" aria-live="polite" hidden></div>
     </section>
   </main>
   <script>
@@ -557,6 +812,10 @@ function tone(notes, length = 0.14) {
 
 function show(id) {
   for (const s of document.querySelectorAll("#app > section")) s.hidden = s.id !== id;
+  document.body.classList.toggle("playing", id === "game");
+  document.body.dataset.mood = "";
+  $("confetti").replaceChildren();
+  scrollTo(0, 0);
 }
 
 function newGame() {
@@ -610,7 +869,8 @@ function stopClock() {
 function setTime(seconds) {
   state.time = seconds;
   $("clock").style.setProperty("--gone", 100 - 100 * seconds / QUESTION_SECONDS + "%");
-  $("clock").lastElementChild.textContent = `${seconds} שניות`;
+  $("clock").lastElementChild.textContent = seconds;
+  $("clock").setAttribute("aria-label", `${seconds} שניות`);
   $("clock").classList.toggle("low", seconds <= 5);
 }
 
@@ -637,7 +897,10 @@ function renderQuestion() {
   markSeen(q.id);
   Object.assign(state, { selected: null, removed: [], locked: false });
   $("help").replaceChildren();
+  $("help").classList.remove("won-amount");
   $("votes").replaceChildren();
+  // The studio lights change after each guaranteed sum.
+  document.body.dataset.mood = 1 + SAFE_LEVELS.filter(l => l <= state.level).length;
   $("confirm").replaceChildren();
   $("progress").textContent = `שאלה ${state.level + 1} מתוך ${PRIZES.length}, על ${money(PRIZES[state.level])}`;
   $("question").textContent = q.question;
@@ -646,7 +909,7 @@ function renderQuestion() {
     const letter = document.createElement("b");
     const label = document.createElement("bdi");
     b.className = "hex answer";
-    letter.textContent = LETTERS[i] + ".";
+    letter.textContent = LETTERS[i] + ":";
     label.textContent = text;
     b.append(letter, label);
     b.addEventListener("click", () => select(i));
@@ -656,6 +919,7 @@ function renderQuestion() {
     const li = document.createElement("li");
     li.classList.toggle("safe", SAFE_LEVELS.includes(i + 1) || i === PRIZES.length - 1);
     li.classList.toggle("current", i === state.level);
+    li.classList.toggle("done", i < state.level);
     if (i === state.level) li.setAttribute("aria-current", "step");
     const n = document.createElement("span");
     const v = document.createElement("span");
@@ -713,6 +977,11 @@ function select(i) {
     buttons[q.correct].classList.remove("wrong", "selected");
     buttons[q.correct].classList.add("correct");
     $("confirm").textContent = right ? "תשובה נכונה!" : `טעות. התשובה הנכונה: ${q.answers[q.correct]}`;
+    if (right) {
+      $("votes").replaceChildren();
+      $("help").textContent = money(PRIZES[state.level]);
+      $("help").classList.add("won-amount");
+    }
     tone(right ? [523, 659, 784] : [220, 165, 110], right ? 0.14 : 0.25);
     setTimeout(() => {
       if (state !== game) return;
@@ -743,7 +1012,22 @@ function finish(result) {
   show("end");
   $("end-title").focus();
   offerSave(prize);
-  if (result === "won") tone([523, 659, 784, 1047, 784, 1047], 0.2);
+  if (result === "won") {
+    celebrate();
+    tone([523, 659, 784, 1047, 784, 1047], 0.2);
+  }
+}
+
+function celebrate() {
+  document.body.dataset.mood = "won";
+  $("confetti").replaceChildren(...Array.from({ length: 40 }, () => {
+    const piece = document.createElement("i");
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background = pick(["#ffd278", "#f59a2c", "#fff", "#6fb7e8"]);
+    piece.style.animationDuration = 4 + Math.random() * 4 + "s";
+    piece.style.animationDelay = -Math.random() * 8 + "s";
+    return piece;
+  }));
 }
 
 function useLifeline(id, run) {
