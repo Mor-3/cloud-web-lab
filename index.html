@@ -491,7 +491,11 @@ function offerSave(prize) {
   state.prize = prize;
   $("save-form").hidden = true;
   $("save-status").textContent = "";
-  if (!SCORES_URL || !prize) return;
+  if (!SCORES_URL) return;
+  if (!prize) {
+    $("save-status").textContent = "המשחק הסתיים בלי זכייה, ולכן לא נשמר בטבלה. נשמרות רק תוצאות מעל $0.";
+    return;
+  }
   $("save-name").value = state.name;
   if (state.name) return saveScore();
   $("save-form").hidden = false;
