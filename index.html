@@ -921,6 +921,12 @@ body[data-seat] .answer:not(.selected, .correct, .wrong) b { color: var(--accent
   #code-label { font-size: .75rem; }
   .party-foot .code bdi { font-size: 1.1rem; letter-spacing: .03em; }
 }
+
+/* Google asks for this line wherever the reCAPTCHA badge is not shown. */
+.protect { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.3; text-align: center; }
+.protect a { color: inherit; }
+/* The waiting room shows it too. */
+@media (max-height: 340px) { .share-box .protect { display: none; } }
 </style>
 </head>
 <body>
@@ -1016,6 +1022,7 @@ body[data-seat] .answer:not(.selected, .correct, .wrong) b { color: var(--accent
         </div>
         <div class="party-foot"><div class="code"><span id="code-label">קוד החדר</span><bdi id="room-code" dir="ltr"></bdi><button id="copy-code" type="button" aria-label="העתקת קוד החדר" title="העתקת קוד החדר"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div><button type="button" class="leave-room">יציאה</button></div>
       </div>
+      <p class="protect">מוגן על ידי reCAPTCHA. חלים <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a> ו<a href="https://policies.google.com/terms" target="_blank" rel="noopener">תנאי השירות</a> של Google.</p>
     </section>
 
     <section id="results" class="screen" hidden>
@@ -1072,6 +1079,7 @@ body[data-seat] .answer:not(.selected, .correct, .wrong) b { color: var(--accent
       <button id="join-room" class="share">הצטרפות</button>
     </form>
     <p id="join-status" role="status"></p>
+    <p class="protect">מוגן על ידי reCAPTCHA. חלים <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a> ו<a href="https://policies.google.com/terms" target="_blank" rel="noopener">תנאי השירות</a> של Google.</p>
   </dialog>
 
   <dialog id="share-box" class="share-box" aria-labelledby="share-title">
@@ -1668,7 +1676,7 @@ const Sound = (() => {
 "use strict";
 
 // The connection between players in a group game, through Firebase Realtime Database.
-// Nothing is loaded from Google and no connection is opened until a player enters a room.
+// Nothing is loaded from Google and no connection is opened until a player chooses the group game.
 // The settings below are public by design: the database's access rules are the protection.
 //
 // A room, at rooms/<code>:
@@ -1688,6 +1696,13 @@ const Rooms = (() => {
     appId: "1:108051180383:web:89ee9e48c81dca2e94e4ea"
   };
   const LIBRARY = "https://www.gstatic.com/firebasejs/13.5.1/";
+  // The bot check: App Check with a public reCAPTCHA key that works only on the site below.
+  // Elsewhere, such as the preview, or without a key, the game connects without it.
+  const CHECK_KEY = "6Ld9plYuAAAAAISJAewmkncPZyjfcGkcrAQEADF9";
+  const CHECK_SITE = "mor-3.github.io";
+  // The check can take many seconds, so the game waits only this long and then goes on without it.
+  // While App Check only monitors, that is harmless. If it ever blocks, slow checks will lose players.
+  const CHECK_WAIT = 2000;
   const WAIT = 15000;
   const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), n => CODE_LETTERS[n % CODE_LETTERS.length]).join("");
@@ -1708,10 +1723,39 @@ const Rooms = (() => {
   let service = null;
   let pending = Promise.resolve();
 
+  const load = name => import(`${LIBRARY}firebase-${name}.js`);
+
+  // Runs the bot check on its own, so that nothing else waits for it. Google's answer is kept for a day.
+  let check = null;
+  function startCheck() {
+    if (!CHECK_KEY || location.hostname !== CHECK_SITE) return null;
+    check ||= Promise.all([load("app"), load("app-check")]).then(([app, c]) => {
+      const own = c.initializeAppCheck(app.initializeApp(CONFIG, "check"), { provider: new c.ReCaptchaEnterpriseProvider(CHECK_KEY), isTokenAutoRefreshEnabled: false });
+      return c.getToken(own);
+    });
+    check.catch(() => {});
+    return check;
+  }
+
+  // Connects the result to the game: now if it is ready in time, otherwise when it arrives.
+  function useCheck(project, c) {
+    const late = new Promise((_, no) => setTimeout(no, CHECK_WAIT, new Error("late")));
+    late.catch(() => {});
+    const getToken = async () => {
+      const { token } = await Promise.race([check, late]);
+      const body = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return { token, expireTimeMillis: body.exp * 1000 };
+    };
+    const mine = c.initializeAppCheck(project, { provider: new c.CustomProvider({ getToken }), isTokenAutoRefreshEnabled: false });
+    check.then(() => c.getToken(mine, true)).catch(() => {});
+  }
+
   // Loads the library and signs in without an account. Each tab is its own player.
   async function start() {
-    const [app, auth, db] = await Promise.all(["app", "auth", "database"].map(name => import(`${LIBRARY}firebase-${name}.js`)));
+    const checking = !!startCheck();
+    const [app, auth, db, appCheck] = await Promise.all(["app", "auth", "database", ...(checking ? ["app-check"] : [])].map(load));
     const project = app.initializeApp(CONFIG, "room" + window.name);
+    if (checking) useCheck(project, appCheck);
     const users = auth.initializeAuth(project, { persistence: auth.browserSessionPersistence });
     await users.authStateReady();
     uid = (users.currentUser || (await auth.signInAnonymously(users)).user).uid;
@@ -1846,7 +1890,7 @@ const Rooms = (() => {
     };
   }
 
-  return { available: true, get uid() { return uid; }, session, now: () => Date.now() + offset, get, create, join, update, remove, watch, presence, close };
+  return { available: true, prepare: startCheck, get uid() { return uid; }, session, now: () => Date.now() + offset, get, create, join, update, remove, watch, presence, close };
 })();
 </script>
   <script>
@@ -2485,6 +2529,9 @@ init();
 const Group = (() => {
   const SIZE = 4;
   const AWAY_LIMIT = 30000;
+  // A waiting room or results page that nobody uses is left, to free its connection.
+  const IDLE_LIMIT = 10 * 60000;
+  const IDLE_WARNING = 60000;
   const VERSION = `1-${window.QUESTIONS?.length}`;
   const linkCode = () => new URLSearchParams(location.search).get("room")?.toUpperCase().replace(/[^A-Z0-9]/g, "") || "";
 
@@ -2495,6 +2542,7 @@ const Group = (() => {
   let revealing = false;
   let busy = false;
   let shownAt = 0;
+  let activeAt = 0;
   let stops = [];
 
   const seats = () => room.game.seats;
@@ -2566,6 +2614,7 @@ const Group = (() => {
     if (!readName(true)) return;
     $("join-status").textContent = "";
     $("party-box").showModal();
+    Rooms.prepare();
   }
 
   function joinByCode() {
@@ -2609,7 +2658,8 @@ const Group = (() => {
     document.body.dataset.seat = seat;
     remember(Rooms.session());
     setLink(code);
-    const timer = setInterval(removeAbsent, 1000);
+    activeAt = Date.now();
+    const timer = setInterval(() => { removeAbsent(); checkIdle(); }, 1000);
     stops = [Rooms.presence(code, seat), Rooms.watch(code, changed), () => clearInterval(timer)];
   }
 
@@ -2633,13 +2683,34 @@ const Group = (() => {
   }
 
   // Leaving on purpose. In the waiting room the seat becomes free again.
-  function leave() {
+  function leave(message) {
     const others = Object.keys(room.players).some(s => Number(s) !== seat && !room.away?.[s]);
     if (!others) Rooms.remove(code);
     else if (!room.game) Rooms.update(code, { [`players/${seat}`]: null, [`away/${seat}`]: null });
     else Rooms.update(code, { [`gone/${seat}`]: true, [`away/${seat}`]: Rooms.now() });
     setLink("");
-    disconnect();
+    disconnect(message);
+  }
+
+  // Someone joining, a new game and every answer count as activity, and so does any tap here.
+  // People leaving do not, or an abandoned room would empty one player at a time.
+  const isActivity = (old, next) => !old || Object.keys(next.players || {}).length > Object.keys(old.players || {}).length
+    || JSON.stringify([old.game, old.answers]) !== JSON.stringify([next.game, next.answers]);
+
+  function stillHere() {
+    const warned = idleLeft() <= IDLE_WARNING;
+    activeAt = Date.now();
+    if (warned && room) view === "lobby" ? renderLobby() : view === "results" && renderResults();
+  }
+
+  // Players go a few seconds apart, so that the last one sees an empty room and deletes it.
+  const idleLeft = () => IDLE_LIMIT + seat * 3000 - (Date.now() - activeAt);
+
+  function checkIdle() {
+    if (!room || view !== "lobby" && view !== "results") return;
+    const left = idleLeft();
+    if (left <= 0) return leave("יצאתם מהחדר אחרי 10 דקות בלי פעילות.");
+    if (left <= IDLE_WARNING) $(view === "lobby" ? "room-status" : "results-status").textContent = "עדיין כאן? געו במסך כדי להישאר.";
   }
 
   function setLink(value) {
@@ -2670,6 +2741,7 @@ const Group = (() => {
   function changed(next) {
     if (!code) return;
     if (!next) { setLink(""); return disconnect(PROBLEMS.missing); }
+    if (isActivity(room, next)) activeAt = Date.now();
     room = next;
     if (room.players?.[seat]?.uid !== Rooms.uid) return disconnect("החיבור לחדר נותק. אפשר להצטרף שוב.");
     if (!room.game) {
@@ -2956,7 +3028,8 @@ const Group = (() => {
     $("begin").addEventListener("click", begin);
     $("rematch").addEventListener("click", rematch);
     $("results-share").addEventListener("click", shareResult);
-    for (const b of document.querySelectorAll(".leave-room")) b.addEventListener("click", leave);
+    for (const b of document.querySelectorAll(".leave-room")) b.addEventListener("click", () => leave());
+    for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => { if (code) stillHere(); });
     showInvitation();
     // After a refresh, go straight back to the same seat.
     const saved = Rooms.session();
