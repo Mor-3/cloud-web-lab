@@ -2595,8 +2595,8 @@ const Group = (() => {
   const PROBLEMS = {
     missing: "לא נמצא חדר כזה. בדקו את הקוד, או פתחו חדר חדש.",
     version: "יש גרסה חדשה של המשחק. רעננו את הדף ונסו שוב.",
-    started: "המשחק בחדר הזה כבר התחיל. אפשר לנסות שוב כשיסתיים.",
-    full: "החדר מלא: כבר יש בו ארבעה שחקנים."
+    started: "המשחק בחדר הזה כבר התחיל. נסו שוב כשיסתיים, או פתחו חדר חדש.",
+    full: "החדר מלא: כבר יש בו ארבעה שחקנים. אפשר לפתוח חדר חדש."
   };
 
   // What was typed as a room code. It accepts a whole invitation link, small letters, and
@@ -2624,6 +2624,14 @@ const Group = (() => {
     $("join-code").focus();
   }
 
+  // The room cannot be joined. Forget its link, or the button would only ever try that room
+  // again, and show the way to open a new one. The code stays filled in for another try.
+  function offerNewRoom(wanted) {
+    setLink("");
+    $("join-code").value = wanted;
+    if (!$("party-box").open) $("party-box").showModal();
+  }
+
   // Without a code a new room is opened.
   async function enter(wanted = "") {
     if (busy || code) return;
@@ -2644,7 +2652,7 @@ const Group = (() => {
       connect(place);
     } catch (error) {
       fail(PROBLEMS[error.message] || "אין חיבור כרגע. נסו שוב בעוד רגע.");
-      if (error.message === "missing") setLink("");
+      if (wanted && ["missing", "full", "started"].includes(error.message)) offerNewRoom(wanted);
       Rooms.close();
     } finally {
       busy = false;
